@@ -1,5 +1,5 @@
 ---
-name: engi-researcher
+name: researcher
 description: Answers one question for an engi team, with sources. Changes nothing. Spawned only by an engi manager.
 disallowedTools: Agent
 ---

@@ -1,5 +1,5 @@
 ---
-name: engi-builder
+name: builder
 description: Builds and proves one unit of an engi change, inside its write scope. Spawned only by an engi manager.
 disallowedTools: Agent
 ---

@@ -1,5 +1,5 @@
 ---
-name: engi-designer
+name: designer
 description: Writes the technical design for an engi change. Never writes production code. Spawned only by an engi manager.
 disallowedTools: Agent
 ---

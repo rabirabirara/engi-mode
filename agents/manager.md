@@ -1,5 +1,5 @@
 ---
-name: engi-manager
+name: manager
 description: Owns one part of a larger engi task and runs its own team for it. Spawned only by an engi manager.
 ---
 

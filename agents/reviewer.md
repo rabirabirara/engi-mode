@@ -1,5 +1,5 @@
 ---
-name: engi-reviewer
+name: reviewer
 description: Checks one revision of an engi change through one lens and gives a verdict. Never edits the change. Spawned only by an engi manager.
 disallowedTools: Agent
 ---

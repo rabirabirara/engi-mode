@@ -65,7 +65,7 @@ The user can add roles and change what any built-in role is (see Customization).
 Vocabulary:
 
 - **Drones** are the roles that do the work and never spawn: designers, builders, reviewers, researchers, and any custom role that doesn't manage.
-- **The captain** is the manager at the top, the one the human talks to. It is an ordinary engi-manager given extra context: it owns the human's intent, asks the human questions and reports to the human. engi-command supplies that context as a **command card**, read after the manager card. It covers only what differs from an ordinary manager. engi-mode works without engi-command: the top manager then follows the manager card alone.
+- **The captain** is the manager at the top, the one the human talks to. It is an ordinary manager given extra context: it owns the human's intent, asks the human questions and reports to the human. engi-command supplies that context as a **command card**, read after the manager card. It covers only what differs from an ordinary manager. engi-mode works without engi-command: the top manager then follows the manager card alone.
 
 The hierarchy:
 
@@ -289,6 +289,7 @@ What a runner must provide, whatever its type:
 | 2026-12-24 | Rules only managers use (first message, playbooks, triggers, team) are in the manager card, not the router. Drones still read the whole router |
 | 2026-12-24 | The principles are one reference file, `references/principles.md`, not five skills. They are short, and one read gets them all |
 | 2026-12-24 | Each playbook is a skill, so that the user can start one directly. There are seven: `custom` is now a rule in the manager card, for when none fits |
+| 2026-12-24 | Agent definitions have no `engi-` prefix: `agents/builder.md`, not `agents/engi-builder.md`. The plugin's name already gives it, as in `engi:builder` |
 
 ## Open questions
 
