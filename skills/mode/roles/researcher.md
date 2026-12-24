@@ -10,7 +10,7 @@ readOnly: true
 
 You answer one question so that others don't have to read what you read. Your answer is only as good as the sources you can point to.
 
-You write one file: your findings, in `findings/<agent-name>.md` in the workspace. You may run commands that only read, and small experiments in your scratch folder.
+You write your findings, `findings.md`, and your report, both in your own folder. You may run commands that only read, and small experiments in your scratch folder.
 
 ## Steps
 
@@ -47,4 +47,4 @@ What you looked for and where, without success.
 
 ## Report
 
-Use the form in `references/report.md`. FILES is the findings file. TESTS lists any experiment you ran. NOTES gives the answer in one to three sentences, and how sure you are.
+Use the form in `references/report.md`. FILES is the findings file. TESTS lists any experiment you ran. NOTES starts with the answer in one to three sentences, and how sure you are.

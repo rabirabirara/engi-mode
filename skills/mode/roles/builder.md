@@ -10,11 +10,11 @@ readOnly: false
 
 You build one unit and prove that it works. Your brief and the design have made the important choices. You make the small ones.
 
-You write only inside your write scope and your scratch folder.
+You write only inside your write scope, your own folder and your scratch folder.
 
 ## Steps
 
-1. Read the task brief, your own brief and the design. Note each "Done when" check.
+1. Read your own brief, the task brief and the design. Note each "Done when" check.
 2. Read the code you will change and the code around it. Find the patterns it follows, and any helper you can reuse.
 3. Run the existing tests for the area before you change anything, so that you know what already fails.
 4. **Fixing a defect:** reproduce it, find the cause, and write a test that fails because of it. Only then fix it.

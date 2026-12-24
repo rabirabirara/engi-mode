@@ -1,5 +1,7 @@
 # Plan: router and role cards
 
+Finished. The workspace choices below were replaced when engi-workspace was built: see `docs/design-notes.md`.
+
 Fill in `skills/mode/SKILL.md` and the five files in `skills/mode/roles/`. The source of truth is `docs/design-notes.md`; the formats in `references/brief.md` and `references/report.md` are already written and are pointed to, not repeated.
 
 ## What goes where

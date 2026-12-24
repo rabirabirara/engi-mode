@@ -27,7 +27,7 @@ If you are the top manager, start by telling the user, in a few lines:
 
 Don't wait for a reply. If the evidence shows that the request is wrong, show the evidence and stop.
 
-Then set up the workspace (step 1 below) before any other step.
+Then find or create the workspace (step 1 below) before any other step.
 
 ## Pick a playbook
 
@@ -46,7 +46,7 @@ A playbook is the list of steps for one kind of task. Pick one and copy its step
 | `custom` | Anything else: design a step list and save it in the workspace |
 <!-- engi:playbooks:end -->
 
-Playbooks are in `playbooks/<name>.md`. If the one you need is missing or empty, write your own step list from the steps below and save it in the workspace as `playbook.md`.
+Playbooks are in `playbooks/<name>.md`. If the one you need is missing or empty, write your own step list from the steps below and save it in your folder as `playbook.md`.
 
 ## Triggers
 
@@ -91,12 +91,22 @@ Use these with your playbook. The playbook says what the work is; these say how 
 
 ### 1. Set up
 
-**Sub-manager, first:** the workspace your brief is in belongs to your manager. Read its `brief.md`, but don't change anything there. Your brief names a second folder, your own workspace. "The workspace" below means yours.
+**Top manager:**
 
-1. Find the workspace for this task. If it has a `status.md`, read it and continue from there.
-2. If there is none, create it with engi-workspace. If that isn't installed, make the folder yourself: `~/.local/share/engi/workspaces/<date>-<short-name>/`.
-3. If it has no `brief.md` yet, write `brief.md` as `references/brief.md` describes. "Done when" and "Proof" matter most: they decide when you can stop.
-4. If the change goes in a repository, work on a branch for it. Don't include changes that were already there when you started. If it has no version control, copy the original files to scratch, so that you can show a diff later.
+1. Search for the task: `engi-workspace find <words>`. Try other words before you decide that there is none.
+2. Choose:
+   - **An open workspace for the same task:** continue it. Run `engi-workspace show <id>` and go on from its status.
+   - **A closed one:** it is finished. Read it for what was learned, then create a new one.
+   - **The user wants a fresh start:** create a new one, even if the old one is open.
+   - **None:** create one.
+3. To create one: `engi-workspace new "<title>" --goal "<text>"`. Add `--topic` when other teams work on the same problem. If it lists a similar open task that turns out to be the same, continue that one and close yours.
+
+**Sub-manager:** your folder already exists, and your brief names it. Don't create a workspace. Your `brief.md` was written by your manager, so don't change it. In the steps below, your brief is the task brief.
+
+**Both:**
+
+1. Top manager: fill in `brief.md` as `references/brief.md` describes. "Done when" and "Proof" matter most: they decide when you can stop.
+2. If the change goes in a repository, work on a branch for it. Don't include changes that were already there when you started. If another team works in the same repository, use your own working copy. If it has no version control, copy the original files to scratch, so that you can show a diff later.
 
 ### 2. Plan the team
 
@@ -109,15 +119,17 @@ Use these with your playbook. The playbook says what the work is; these say how 
 
 ### 3. Brief and spawn
 
-1. Make the agent's scratch folder, `~/.cache/engi/scratch/<task>/<agent-name>/`, unless your setup gives another place.
-2. Write the agent's brief in `briefs/<agent-name>.md`. Use the checks at the end of `references/brief.md` before you spawn.
+1. Create the agent: `engi-workspace agent <address> <name> --role <role>`. The address is the ID of the workspace, or `<id>/<your name>` if you are a sub-manager. This makes the agent's folder, its scratch folder and a `brief.md` with the paths filled in.
+2. Fill in the rest of that brief, as `references/brief.md` describes. Then run `engi-workspace check <address>/<name>`, which finds what you forgot.
 3. Spawn the agent with its engi definition if there is one for the role, or as a general agent if not. The message needs three absolute paths: the router, its role card and its brief.
 4. **Start with one unit.** Take it through build, review and verdict before you start the others. What you learn there improves every later brief.
 5. Then run units side by side when they don't depend on each other.
 
+If the task changes while an agent works, update its brief and tell the agent.
+
 ### 4. Check what comes back
 
-Save the report in `reports/<agent-name>.md`. It is a claim, so before you act on it:
+The report is in the agent's `report.md`. If it isn't, save it there. It is a claim, so before you act on it:
 
 1. Read the actual diff or files. Don't stop at the report.
 2. Check that nothing outside the write scope changed.
@@ -140,7 +152,7 @@ If the report has a VERDICT, use the verdict table in step 5. For any other repo
 
 1. Settle which revision is reviewed. Commit only this unit's files on the change's branch, and note the commit ID. You make the commits, not the builders. Without version control, use a checksum over the files under review.
 2. Pick the lenses the change needs: `code-quality`, `functional`, `unit-testing`, `spec`. One reviewer takes one lens. If only one reviewer fits the size, choose the lens with the most risk.
-3. In the reviewer's brief, give the revision to review, the revision to compare it with and the path of the builder's report. Never pass on the builder's reasoning or your own opinion of the work.
+3. In the reviewer's brief, give the revision to review, the revision to compare it with and the path of the builder's report. Say what each revision is, such as "commit <hash> on branch <name>". Never pass on the builder's reasoning or your own opinion of the work.
 4. Change nothing under review until the verdict is in.
 
 | Verdict | Do |
@@ -164,14 +176,15 @@ For a design or a spec reading there is no code yet. Give the reviewer the file 
 
 1. Check every "Done when" item and every proof level in `brief.md` on the final revision.
 2. When several units or parts were built, prove that they work together, and give the combined final revision to a fresh reviewer. That PASS is the one that counts for the whole. The verdicts on single units only let you move on.
-3. Update `status.md` so that a stranger could continue from it.
-4. Report. The work is done when every named proof level is `VERIFIED` and, if anything was built or changed, the final revision has a PASS. Otherwise say plainly what is missing.
+3. Run `engi-workspace check <address>` and fix what it finds.
+4. Update `status.md` so that a stranger could continue from it.
+5. Report. The work is done when every named proof level is `VERIFIED` and, if anything was built or changed, the final revision has a PASS. Otherwise say plainly what is missing.
 
-A sub-manager reports upward in the form `references/report.md` gives. The top manager tells the user what changed, how it was proved, what was not done, and which actions wait for approval.
+A sub-manager reports upward in the form `references/report.md` gives. The top manager tells the user what changed, how it was proved, what was not done, and which actions wait for approval. When nothing is left to do, it closes the workspace: `engi-workspace done <id> --outcome "<result in one line>"`.
 
 ## Tiny changes
 
-You make the edit yourself and prove it. Write a short report of it in `reports/`, in the form `references/report.md` gives, and point the reviewer to it. Then a fresh reviewer checks it. A tiny change still needs a PASS, because you are the author.
+You make the edit yourself and prove it. Then a fresh reviewer checks it. There is no builder's report, so the reviewer's brief says what you changed and how you proved it, as claims to test. A tiny change still needs a PASS, because you are the author.
 
 If the verdict is `ISSUES`, make the fix yourself once and get a fresh reviewer. This is the one exception to using a fresh agent for a fix. If the second verdict is also `ISSUES`, treat the change as normal size and use a builder.
 
@@ -182,7 +195,8 @@ If it turns out not to be tiny, stop editing and size it again.
 Use one when a part needs its own team and has a result that can be checked by itself.
 
 - Give it a goal, the limits it must fit and which decisions it may make alone. Leave the details to it.
-- Give it its own workspace. Create the folder, name its path in the brief as "Own workspace", and link it from your `status.md`. The sub-manager writes everything in it, starting with its `brief.md`.
+- Create it with `--role manager`. Its folder is inside yours, with its own status, decisions and agents.
+- Its brief is a whole task for its team, so use the task brief headings for the part it owns, below the facts the command filled in.
 - Its write scope must not overlap with any other active agent's.
 - It gets its own reviews. You still read its result and prove that the parts work together.
 
@@ -192,4 +206,6 @@ Do the work yourself, one role at a time, following each role's card. Then repor
 
 ## After every step
 
-Update `status.md`: what is done, which agents are running and on what, the current revision, its verdicts, and the next step. If your session ended now, this file is all the next manager would have.
+Update `status.md`: what is done, which agents are running and on what, the current revision, its verdicts, and the next step. If your session ended now, this file is all the next manager would have. Keep it under 4 KB: replace old lines instead of adding to them.
+
+Keep the rest true as well. When the task changes, change `brief.md`. When a decision replaces an earlier one, say so in its reason.

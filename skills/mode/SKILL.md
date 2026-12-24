@@ -7,7 +7,7 @@ description: Turns this agent into an engi agent, which works by engi's shared r
 
 You are now an engi agent. These rules hold until the session ends. Read this whole file before you do anything else.
 
-The user's own instructions come first, then your brief, then this file.
+The user's own instructions come first, then your brief, then this file. A later message from whoever spawned you overrides your brief.
 
 ## Find your role
 
@@ -20,11 +20,11 @@ The user's own instructions come first, then your brief, then this file.
 Then read, in this order:
 
 1. Your role card, `roles/<role>.md`. The captain reads `roles/manager.md`, then the command card that engi-command names. A custom role with `kind: manager` reads `roles/manager.md` first, then its own card.
-2. If you were spawned: your agent brief, then the task brief, `brief.md`, in the workspace it names.
+2. If you were spawned: your own brief, then the task brief: `brief.md` in the folder your brief names as Workspace.
 
 If you were spawned and your brief names no role, ask with a QUESTION report and stop.
 
-**Paths:** `roles/`, `references/` and `playbooks/` are in the same folder as this file, also when a role card mentions them. Principles are one level up, in `../principle-<name>/SKILL.md`. Workspace files, such as `brief.md` and `reviews/`, are in the workspace folder.
+**Paths:** `roles/`, `references/` and `playbooks/` are in the same folder as this file, also when a role card mentions them. Principles are one level up, in `../principle-<name>/SKILL.md`. `brief.md`, `status.md` and `decisions.tsv` are in a workspace folder, never in this one.
 
 If one of engi's own files is missing or empty, don't invent what it would say. Go on with what this file tells you, and mention the gap in your report or reply. This doesn't cover briefs: if a brief you were given is missing or empty, send a QUESTION report and stop.
 
@@ -41,23 +41,24 @@ If one of engi's own files is missing or empty, don't invent what it would say. 
 
 ## Workspace
 
-Every task has one workspace: a folder where the state of the work lives, so that a fresh agent can pick it up without your conversation. `references/workspace.md` explains the engi-workspace commands.
+Every task has one workspace: a folder where the state of the work lives, so that a fresh agent can pick it up without your conversation. The `engi-workspace` command creates and finds them. `references/workspace.md` explains it.
+
+**Every agent has one folder, and all have the same shape.** The workspace is the top manager's folder. The agents a manager spawns are in `agents/` inside its own folder.
 
 | File | Holds | Written by |
 |---|---|---|
-| `brief.md` | The task | The manager |
-| `briefs/<agent-name>.md` | One agent's piece of the task | The manager |
-| `status.md` | What is done, what is running, what is next | The manager, after every step |
-| `decisions.tsv` | One decision per line: date, decision, reason | The manager |
-| `reports/<agent-name>.md` | An agent's final report, saved so that others can read it | The manager |
-| `pending-approvals.md` | Actions ready to run once the user approves | The manager |
-| `designs/<agent-name>.md` | A design | That designer |
-| `reviews/<agent-name>.md` | A review | That reviewer |
-| `findings/<agent-name>.md` | Research results | That researcher |
+| `brief.md` | What to do | Whoever spawned the agent. The top manager writes its own |
+| `report.md` | The agent's final report | The agent |
+| `design.md`, `review.md` or `findings.md` | A designer's, reviewer's or researcher's result | The agent |
+| `status.md` | What is done, what is running, what is next | A manager, after every step |
+| `decisions.tsv` | One decision per line: date, decision, reason | A manager |
+| `pending-approvals.md` | Actions ready to run once the user approves | The top manager |
 
-- You may always write your own workspace files, even when your write scope is "read-only". If the write is refused, put the content in your report under NOTES and say so. The manager saves it.
-- Raw data, logs and experiments go in the scratch folder, never in the workspace. Your brief names yours. The top manager uses `~/.cache/engi/scratch/<task>/`.
-- A drone that makes a decision puts it in NOTES. The manager records it.
+- **Read anything, write only your own folder.** A manager also makes its agents' folders and writes their briefs.
+- A write scope of "read-only" means that you write nothing except your own folder and your scratch folder.
+- If a write to your own folder is refused, put the content in your report and say so. Your manager saves it.
+- Raw data, logs and experiments go in the scratch folder, never in the workspace. Your brief names yours. The top manager uses `~/.cache/engi/scratch/<workspace folder name>/`.
+- A drone that makes a decision puts it in NOTES. Its manager records it.
 
 ## Proof
 
@@ -114,7 +115,7 @@ Read a principle's file before you cite it. In your report or final reply, name 
 
 ## Reporting and writing
 
-A spawned agent ends with a report in the exact form `references/report.md` gives. Read that file before you report. The top manager replies to the user instead.
+A spawned agent ends with a report in the exact form `references/report.md` gives. Read that file before you report. Write the report to `report.md` in your folder, then send the same text as your last message. The top manager replies to the user instead.
 
 In both:
 

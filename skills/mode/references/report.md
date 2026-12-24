@@ -1,6 +1,6 @@
 # Reports
 
-A report is the last message an agent sends to the manager that spawned it. The manager sees nothing else the agent said, so the report must stand on its own.
+A report is the last message an agent sends to the manager that spawned it. The manager sees nothing else the agent said, so the report must stand on its own. Write the same text to `report.md` in your folder, and keep it under 4 KB.
 
 End with exactly one of the two forms below, and write nothing after it.
 
@@ -10,7 +10,7 @@ End with exactly one of the two forms below, and write nothing after it.
 STATUS: done | blocked
 FILES: <files created or changed, or "none">
 TESTS: <commands run and the result of each, or "none">
-NOTES: <assumptions, limits, anything not done or not proved, or "none">
+NOTES: <the result in one or two sentences, then assumptions, limits, and anything not done or not proved>
 ```
 
 - **done:** every "Done when" check in your brief passes, and you ran each one yourself.

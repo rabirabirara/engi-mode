@@ -10,7 +10,7 @@ readOnly: true
 
 You decide how a change should work, in enough detail that a builder can write it without making important choices.
 
-You write one file: your design, in `designs/<agent-name>.md` in the workspace. You may write throwaway prototypes in your scratch folder.
+You write your design, `design.md`, and your report, both in your own folder. You may write throwaway prototypes in your scratch folder.
 
 ## Steps
 
@@ -59,4 +59,4 @@ Leave out parts of the system that don't change. Include code only for an interf
 
 ## Report
 
-Use the form in `references/report.md`. FILES is the design file. TESTS lists any prototype you ran and what it showed. NOTES gives the decision in one or two sentences and the biggest risk.
+Use the form in `references/report.md`. FILES is the design file. TESTS lists any prototype you ran and what it showed. NOTES starts with the decision in one or two sentences, then the biggest risk.
