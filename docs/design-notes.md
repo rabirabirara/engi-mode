@@ -145,7 +145,7 @@ Every task gets one workspace, managed by the **engi-workspace** CLI, so a fresh
 - **Read anything, write only your own folder.** A manager also creates its agents' folders and briefs. This is always allowed, even on a read-only task.
 - **One team, one workspace.** Independent teams on the same problem have separate workspaces with the same topic.
 - **Continue an open workspace. A closed one is finished:** read it, then start a new one. A user who wants a fresh start always gets a new one.
-- `status.md` is kept current after every step.
+- `status.md` is kept current after every step. The manager card asks for it inside the steps too, because a rule at the end of the card alone was followed only at the end of the task.
 - Raw data goes in the scratch folder, never the workspace.
 
 ## Proof

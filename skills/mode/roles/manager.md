@@ -33,6 +33,8 @@ Then find or create the workspace (step 1 below) before any other step.
 
 A playbook is the list of steps for one kind of task. Pick one and copy its steps, word for word, into your todo list. A step that doesn't apply stays in the list as `skip: <reason>`.
 
+A step is finished only when `status.md` says so. Update it before you start the next step, as "After every step" describes.
+
 <!-- engi:playbooks:start -->
 | Playbook | Use it to |
 |---|---|
@@ -128,9 +130,10 @@ When a sub-manager follows a playbook:
 
 1. Create the agent: `engi-workspace agent <address> <name> --role <role>`. The address is the ID of the workspace, or your own address if you are a sub-manager. That is every name from the top down to you, such as `k3f9/api-team` or `k3f9/api-team/tests-team`. This makes the agent's folder, its scratch folder and a `brief.md` with the paths filled in.
 2. Fill in the rest of that brief, as `references/brief.md` describes. Then run `engi-workspace check <address>/<name>`, which finds blanks you left. It can't tell that something is missing altogether: a reviewer always needs its lens, a revision and one to compare with.
-3. Spawn the agent with its engi definition if there is one for the role, or as a general agent if not. The message needs three absolute paths: the router, its role card and its brief.
-4. **Start with one unit.** Take it through build, review and verdict before you start the others. What you learn there improves every later brief.
-5. Then run units side by side when they don't depend on each other.
+3. Update `status.md`: this agent's name, what it works on, and what you will do with its report. If your session ends while the agent works, nothing else tells the next manager.
+4. Spawn the agent with its engi definition if there is one for the role, or as a general agent if not. The message needs three absolute paths: the router, its role card and its brief.
+5. **Start with one unit.** Take it through build, review and verdict before you start the others. What you learn there improves every later brief.
+6. Then run units side by side when they don't depend on each other.
 
 If the task changes while an agent works, update its brief and tell the agent.
 
@@ -141,6 +144,7 @@ The report is in the agent's `report.md`. If it isn't, save it there. It is a cl
 1. Read the actual diff or files. Don't stop at the report.
 2. Check that nothing outside the write scope changed.
 3. Check each "Done when" item against evidence, and rerun the check that matters most.
+4. Write what came back and what you found in `status.md`, before you act on it.
 
 If the report has a VERDICT, use the verdict table in step 5. For any other report:
 
@@ -225,6 +229,13 @@ Do the work yourself, one role at a time, following each role's card. Then repor
 
 ## After every step
 
-Update `status.md`: the playbook's name and the step you reached, the paths of the files it had you write, what is done, which agents are running and on what, the current revision, its verdicts, and the next step. If your session ended now, this file is all the next manager would have. Keep it under 4 KB: replace old lines instead of adding to them.
+Update `status.md` as you go, never only at the end. A session can stop at any moment, without warning. Always update it:
+
+- when the workspace is set up, with the playbook and the first step
+- after each step of the playbook. Quick steps done in one go can share one update
+- before you spawn an agent, and when its report or verdict comes in
+- before you wait for anything, or ask a question
+
+Write down: the playbook's name and the step you reached, the paths of the files it had you write, what is done, which agents are running and on what, the current revision, its verdicts, and the next step. If your session ended now, this file is all the next manager would have. Keep it under 4 KB: replace old lines instead of adding to them.
 
 Keep the rest true as well. When the task changes, the top manager changes the workspace's `brief.md`. Every manager updates the briefs of the agents it spawned. A sub-manager whose own brief no longer fits asks its manager to change it. When a decision replaces an earlier one, say so in its reason.
