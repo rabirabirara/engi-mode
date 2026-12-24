@@ -33,7 +33,7 @@ Then find or create the workspace (step 1 below) before any other step.
 
 A playbook is the list of steps for one kind of task. Pick one and copy its steps, word for word, into your todo list. A step that doesn't apply stays in the list as `skip: <reason>`.
 
-A step is finished only when `status.md` says so. Update it before you start the next step, as "After every step" describes.
+Update `status.md` as you go through the steps, as "After every step" describes.
 
 <!-- engi:playbooks:start -->
 | Playbook | Use it to |
@@ -130,7 +130,7 @@ When a sub-manager follows a playbook:
 
 1. Create the agent: `engi-workspace agent <address> <name> --role <role>`. The address is the ID of the workspace, or your own address if you are a sub-manager. That is every name from the top down to you, such as `k3f9/api-team` or `k3f9/api-team/tests-team`. This makes the agent's folder, its scratch folder and a `brief.md` with the paths filled in.
 2. Fill in the rest of that brief, as `references/brief.md` describes. Then run `engi-workspace check <address>/<name>`, which finds blanks you left. It can't tell that something is missing altogether: a reviewer always needs its lens, a revision and one to compare with.
-3. Update `status.md`: this agent's name, what it works on, and what you will do with its report. If your session ends while the agent works, nothing else tells the next manager.
+3. Update `status.md`: this agent's name, what it works on, and what you will do with its report. If your session ends while the agent works, the next manager needs this to continue.
 4. Spawn the agent with its engi definition if there is one for the role, or as a general agent if not. The message needs three absolute paths: the router, its role card and its brief.
 5. **Start with one unit.** Take it through build, review and verdict before you start the others. What you learn there improves every later brief.
 6. Then run units side by side when they don't depend on each other.
