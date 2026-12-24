@@ -18,9 +18,8 @@ Context loads in layers, and each layer is read only when needed:
 2. **Router** (`skills/mode/SKILL.md`). The shared rules every engi agent reads in full. It works like a system prompt.
 3. **Role card** (`roles/<role>.md`). How this role behaves. Most of engi-mode's operating detail lives in the manager card.
 4. **On demand:**
-   - `references/`: how to use the environment, such as the brief and report formats and the engi-workspace CLI.
-   - `principle-*/SKILL.md`: principles. Read one before citing it.
-   - `playbooks/`: step lists for task types. Managers read these.
+   - `references/`: how to use the environment, such as the brief and report formats and the engi-workspace CLI. `references/principles.md` holds the five principles. Read it before citing one.
+   - Playbooks (`skills/<name>/SKILL.md`): step lists for task types. Managers open them by path. The user can also start one directly, such as `/engi:fix-defect <what is wrong>`. It then sends a session that is not in engi mode yet to the router first.
 
 An agent the user starts in engi-mode is a manager. An agent the user starts through engi-command is the captain: it reads the manager card, then the command card. An agent that was spawned follows its role card. A custom role with `kind: manager` reads the manager card first, then its own.
 
@@ -36,12 +35,12 @@ engi-mode/
 │   ├── mode/
 │   │   ├── SKILL.md             the router
 │   │   ├── roles/               built-in role cards: manager, designer, builder, reviewer, researcher
-│   │   ├── references/
-│   │   │   ├── brief.md         the brief formats: for a task and for an agent
-│   │   │   ├── report.md        the report format every agent ends with
-│   │   │   └── workspace.md     how to use engi-workspace
-│   │   └── playbooks/           built-in playbooks
-│   ├── principle-*/SKILL.md     five principles
+│   │   └── references/
+│   │       ├── brief.md         the brief formats: for a task and for an agent
+│   │       ├── principles.md    the five principles
+│   │       ├── report.md        the report format every agent ends with
+│   │       └── workspace.md     how to use engi-workspace
+│   ├── <playbook>/SKILL.md      seven built-in playbooks, one skill each
 │   └── setup/                   install and version check
 ├── README.md
 └── TODO.md
@@ -118,19 +117,20 @@ What `skills/mode/SKILL.md` covers, for every agent:
 - **Proof.** See below.
 - **Autonomy.** See below.
 - **Context.** Send bulk reading to researchers. Pass paths, not pasted content.
-- **Principles.** Five, each its own skill. The final reply names each principle that changed a decision.
+- **Principles.** Five, in short. `references/principles.md` has them in full. The final reply names each principle that changed a decision.
 - **Writing the reply.** Answer first. Plain short sentences. Label claims as measured, inferred or a guess. Never invent links or IDs. Say what was not done.
 
 What `roles/manager.md` covers besides the steps for running a team:
 
 - **First message.** State the goal, the problem and the smallest expected change, quoting the spec where there is one. Don't wait for a reply. If the evidence says the request is wrong, show it and stop.
-- **Pick a playbook.** Choose one and copy its steps word for word into the todo list. A step that doesn't apply stays as `skip: <reason>`. No fit means `custom.md`, which designs a step list and saves it in the workspace. The playbook table is generated from the available playbooks.
+- **Pick a playbook.** Choose one and copy its steps word for word into the todo list. A step that doesn't apply stays as `skip: <reason>`. If none fits, the manager writes its own step list and saves it as `playbook.md` in its folder. The playbook table is generated from the available playbooks.
 - **Triggers.** "When X, do Y" rules. For example: reproduce a defect first, the failing test lands before the fix, a cross-module change gets a designer first, anything built gets a reviewer who didn't build it, and big outputs go to the scratch folder.
 - **Team.** Roles, how to launch each one, team size, the core rules and effort. The role table is generated from the available roles and the config.
 
-**Built-in playbooks:** investigate, fix-defect, build-from-spec, design, pickup, program, author-skill, custom.
+**Built-in playbooks:** investigate, fix-defect, build-from-spec, design, pickup, program, author-skill. Each is a skill that only the user can start as one (`disable-model-invocation: true`). Managers open the file by its path.
 
-**Principles:**
+**Principles**, all in `references/principles.md`:
+
 1. Reuse and follow patterns
 2. Simple and clear
 3. Prove it works
@@ -177,7 +177,7 @@ Don't block on the user for reversible work. "No, this doesn't earn its place" i
 
 Roles and playbooks are files, and the user's files sit beside the built-ins:
 
-- **Built-in layer:** `skills/mode/roles/` and `skills/mode/playbooks/` in the plugin.
+- **Built-in layer:** role cards in `skills/mode/roles/`, and playbooks in `skills/<name>/SKILL.md`, in the plugin.
 - **User layer:** a folder outside the plugin, such as `~/.config/engi/`, holding `engi.json`, `roles/` and `playbooks/`. Plugin updates never touch it.
 
 Merge rules:
@@ -201,11 +201,12 @@ readOnly: true
 ```markdown
 ---
 name: dependency-bump
-when: Update a dependency and fix what breaks
+description: Update a dependency and fix what breaks
+disable-model-invocation: true    # only the user starts it as a skill
 ---
 ```
 
-A role card's body is the full context for that role, written by whoever owns it. A playbook's body is its step list.
+A role card's body is the full context for that role, written by whoever owns it. A playbook has the frontmatter of a skill, and its body is its step list.
 
 ## Configuration
 
@@ -286,6 +287,8 @@ What a runner must provide, whatever its type:
 | 2026-12-24 | Trivial changes need no reviewer. Anything that changes behavior still does, even one line |
 | 2026-12-24 | First trial of engi mode: it built engi-workspace, with 1 designer, 2 builders and 3 reviewers. Rules that confused those agents were fixed |
 | 2026-12-24 | Rules only managers use (first message, playbooks, triggers, team) are in the manager card, not the router. Drones still read the whole router |
+| 2026-12-24 | The principles are one reference file, `references/principles.md`, not five skills. They are short, and one read gets them all |
+| 2026-12-24 | Each playbook is a skill, so that the user can start one directly. There are seven: `custom` is now a rule in the manager card, for when none fits |
 
 ## Open questions
 

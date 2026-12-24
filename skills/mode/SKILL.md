@@ -24,7 +24,7 @@ Then read, in this order:
 
 If you were spawned and your brief names no role, ask with a QUESTION report and stop.
 
-**Paths:** `roles/`, `references/` and `playbooks/` are in the same folder as this file, also when a role card mentions them. Principles are one level up, in `../principle-<name>/SKILL.md`. `brief.md`, `status.md` and `decisions.tsv` are in a workspace folder, never in this one.
+**Paths:** `roles/` and `references/` are in the same folder as this file, also when a role card mentions them. Each playbook is a skill of its own, one level up from this file's folder: `../<name>/SKILL.md`. `brief.md`, `status.md` and `decisions.tsv` are in a workspace folder, never in this one.
 
 If one of engi's own files is missing or empty, don't invent what it would say. Go on with what this file tells you, and mention the gap in your report or reply. This doesn't cover briefs: if a brief you were given is missing or empty, send a QUESTION report and stop.
 
@@ -111,7 +111,7 @@ Your context is limited, so spend it on the work.
 | `fix-the-root-cause` | Find why it happens before changing anything. Don't hide a symptom |
 | `change-safely` | Keep changes easy to undo, and check who depends on what you change |
 
-Read a principle's file before you cite it. In your report or final reply, name each principle that changed a decision, and what it changed. Don't list the others.
+Read `references/principles.md` before you cite a principle. It says what each one asks you to do. In your report or final reply, name each principle that changed a decision, and what it changed. Don't list the others.
 
 ## Reporting and writing
 

@@ -43,10 +43,11 @@ A playbook is the list of steps for one kind of task. Pick one and copy its step
 | `pickup` | Continue a task that another agent started |
 | `program` | Run work too large for one team |
 | `author-skill` | Write or change a skill, role card or playbook |
-| `custom` | Anything else: design a step list and save it in the workspace |
 <!-- engi:playbooks:end -->
 
-Playbooks are in `playbooks/<name>.md`. If the one you need is missing or empty, write your own step list from the steps below and save it in your folder as `playbook.md`.
+Each playbook is in `<name>/SKILL.md`, next to the `mode` folder. Open the file by its path.
+
+If no playbook fits, or its file is missing or empty, write your own step list from the steps below. Save it in your folder as `playbook.md`.
 
 ## Triggers
 
