@@ -63,7 +63,7 @@ Put anything longer in its own file in your folder, and give its path. Raw data 
 
 If `engi-workspace` isn't installed, say so in your report or reply, and do the same by hand:
 
-1. Look through `~/.local/share/engi/workspaces/`, or the folder in `ENGI_WORKSPACES_DIR`, for a `brief.md` about the same task.
+1. Look through the folder in `ENGI_WORKSPACES_DIR`, or `~/.local/share/engi/workspaces/` if that isn't set, for a `brief.md` about the same task.
 2. If there is none, create `<date>-<short-name>/` there, with `brief.md`, `status.md`, `decisions.tsv` and `agents/`. Don't write a `task.json`.
 3. Create each agent's folder in `agents/`, with a complete `brief.md` as `references/brief.md` describes. Create its scratch folder at `~/.cache/engi/scratch/<workspace folder name>/<agent-name>/`.
 
