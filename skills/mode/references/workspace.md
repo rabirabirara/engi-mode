@@ -42,7 +42,7 @@ Add `--help` to a command for all its options.
 
 - The title and goal are how others find it. Use the words someone would search for, and say what should be true at the end.
 - Independent teams on the same problem each have their own workspace. Give those the same `--topic`.
-- It always creates the workspace. If it lists a similar open task that is the same one, continue that one and close yours. Tasks under "Done before" are for reading only.
+- It always creates the workspace. If it lists a similar open task that is the same one, continue that one and close yours, unless the user wanted a fresh start. Tasks under "Done before" are for reading only.
 
 ### Creating an agent
 

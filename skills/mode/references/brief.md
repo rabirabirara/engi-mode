@@ -6,12 +6,14 @@ There are two kinds:
 
 | Brief | Where | Covers | Written by |
 |---|---|---|---|
-| Task brief | `brief.md` in the workspace | The whole task. Every agent on it reads this | The top manager |
+| Task brief | `brief.md` in the workspace | The whole task. The top manager's agents all read this | The top manager |
 | Agent brief | `brief.md` in the agent's own folder | One agent's piece of the task | The manager who spawns that agent |
 
 `engi-workspace` creates both with the headings below, and marks what you must fill in as `<fill in: ...>`. Remove a heading only when it has nothing to say. Keep a brief under 8 KB.
 
-The agent brief adds to the task brief and never repeats it. If the two disagree, the agent asks.
+A sub-manager's brief is both: an agent brief for the sub-manager, and the task brief for its team. Its team doesn't read the brief at the top, so the sub-manager's brief must hold everything that applies to them.
+
+Any other agent brief adds to the task brief and never repeats it. If the two disagree, the agent asks.
 
 ## Task brief
 
@@ -73,7 +75,7 @@ Choices this agent must not reopen, each with a short reason.
 
 What each role's brief also needs:
 
-- **Manager:** the part of the work it owns, under the task brief headings, because its own agents read this as their task brief. Also which decisions it may make without asking.
+- **Manager:** the part of the work it owns, summed up under "Task" and then given in full under the task brief headings. Every constraint that applies to its part, because its team sees no other task brief. Which decisions it may make without asking.
 - **Designer:** the question the design must settle, and the limits it must fit.
 - **Builder:** the design to follow. No other active builder may share its write scope.
 - **Reviewer:** the lens and the exact revision. Name the revision to compare with, so that it can see the diff, and the path of the builder's report. Never include the builder's reasoning.

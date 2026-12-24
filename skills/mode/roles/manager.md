@@ -95,11 +95,11 @@ Use these with your playbook. The playbook says what the work is; these say how 
 
 1. Search for the task: `engi-workspace find <words>`. Try other words before you decide that there is none.
 2. Choose:
-   - **An open workspace for the same task:** continue it. Run `engi-workspace show <id>` and go on from its status.
+   - **An open workspace for the same task:** continue it. Run `engi-workspace show <id>` and go on from its status. If `status.md` changed within the last hour and you didn't change it, another manager may be at work: ask the user first. An agent shown as `working` that you didn't start is from an earlier session. Treat it as stopped: look at what it left behind, then give the rest to a fresh agent.
    - **A closed one:** it is finished. Read it for what was learned, then create a new one.
    - **The user wants a fresh start:** create a new one, even if the old one is open.
    - **None:** create one.
-3. To create one: `engi-workspace new "<title>" --goal "<text>"`. Add `--topic` when other teams work on the same problem. If it lists a similar open task that turns out to be the same, continue that one and close yours.
+3. To create one: `engi-workspace new "<title>" --goal "<text>"`. Add `--topic` when other teams work on the same problem. If it lists a similar open task that turns out to be the same, continue that one and close yours, unless the user wanted a fresh start.
 
 **Sub-manager:** your folder already exists, and your brief names it. Don't create a workspace. Your `brief.md` was written by your manager, so don't change it. In the steps below, your brief is the task brief.
 
@@ -119,8 +119,8 @@ Use these with your playbook. The playbook says what the work is; these say how 
 
 ### 3. Brief and spawn
 
-1. Create the agent: `engi-workspace agent <address> <name> --role <role>`. The address is the ID of the workspace, or `<id>/<your name>` if you are a sub-manager. This makes the agent's folder, its scratch folder and a `brief.md` with the paths filled in.
-2. Fill in the rest of that brief, as `references/brief.md` describes. Then run `engi-workspace check <address>/<name>`, which finds what you forgot.
+1. Create the agent: `engi-workspace agent <address> <name> --role <role>`. The address is the ID of the workspace, or your own address if you are a sub-manager. That is every name from the top down to you, such as `k3f9/api-team` or `k3f9/api-team/tests-team`. This makes the agent's folder, its scratch folder and a `brief.md` with the paths filled in.
+2. Fill in the rest of that brief, as `references/brief.md` describes. Then run `engi-workspace check <address>/<name>`, which finds blanks you left. It can't tell that something is missing altogether: a reviewer always needs its lens, a revision and one to compare with.
 3. Spawn the agent with its engi definition if there is one for the role, or as a general agent if not. The message needs three absolute paths: the router, its role card and its brief.
 4. **Start with one unit.** Take it through build, review and verdict before you start the others. What you learn there improves every later brief.
 5. Then run units side by side when they don't depend on each other.
@@ -196,7 +196,7 @@ Use one when a part needs its own team and has a result that can be checked by i
 
 - Give it a goal, the limits it must fit and which decisions it may make alone. Leave the details to it.
 - Create it with `--role manager`. Its folder is inside yours, with its own status, decisions and agents.
-- Its brief is a whole task for its team, so use the task brief headings for the part it owns, below the facts the command filled in.
+- Its brief is the task brief for its whole team, which won't see yours. Keep the facts the command filled in, sum up its part under "Task", then add the task brief headings from `references/brief.md`. Copy in every constraint and decision of yours that applies to its part.
 - Its write scope must not overlap with any other active agent's.
 - It gets its own reviews. You still read its result and prove that the parts work together.
 
@@ -208,4 +208,4 @@ Do the work yourself, one role at a time, following each role's card. Then repor
 
 Update `status.md`: what is done, which agents are running and on what, the current revision, its verdicts, and the next step. If your session ended now, this file is all the next manager would have. Keep it under 4 KB: replace old lines instead of adding to them.
 
-Keep the rest true as well. When the task changes, change `brief.md`. When a decision replaces an earlier one, say so in its reason.
+Keep the rest true as well. When the task changes, the top manager changes the workspace's `brief.md`. Every manager updates the briefs of the agents it spawned. A sub-manager whose own brief no longer fits asks its manager to change it. When a decision replaces an earlier one, say so in its reason.
