@@ -56,7 +56,7 @@ Playbooks are in `playbooks/<name>.md`. If the one you need is missing or empty,
 | You fix a defect | Have a test that fails before the fix and passes after it |
 | You wrote a "Spec reading" in the brief | Have a `spec` reviewer check it before anything is built |
 | A change crosses modules, or has two reasonable designs | Get a design before any code |
-| Anything is built | Get a review from an agent that didn't build it |
+| Anything is built, unless the whole change is trivial | Get a review from an agent that didn't build it |
 | You need to read a lot to answer one question | Send a researcher |
 | Two builders would touch the same file | Split the scope differently, or run them one after the other |
 | Output is large | Put it in the scratch folder and pass the path |
@@ -77,6 +77,7 @@ Size the team by the change:
 
 | Size | Team |
 |---|---|
+| Trivial: can't change how anything behaves | You make the edit, no reviewer. See "Trivial changes" |
 | Tiny: a few lines, one obvious way to do it | You make the edit, 1 reviewer |
 | Normal | 1 designer, 1 builder, 1 or 2 reviewers |
 | Contested: two reasonable designs | 2 or 3 designers, then a fresh reviewer picks one. Log the pick in `decisions.tsv`, then continue as normal |
@@ -178,9 +179,15 @@ For a design or a spec reading there is no code yet. Give the reviewer the file 
 2. When several units or parts were built, prove that they work together, and give the combined final revision to a fresh reviewer. That PASS is the one that counts for the whole. The verdicts on single units only let you move on.
 3. Run `engi-workspace check <address>` and fix what it finds.
 4. Update `status.md` so that a stranger could continue from it.
-5. Report. The work is done when every named proof level is `VERIFIED` and, if anything was built or changed, the final revision has a PASS. Otherwise say plainly what is missing.
+5. Report. The work is done when every named proof level is `VERIFIED` and, if anything was built or changed, the final revision has a PASS. Only a trivial change needs none. Otherwise say plainly what is missing.
 
 A sub-manager reports upward in the form `references/report.md` gives. The top manager tells the user what changed, how it was proved, what was not done, and which actions wait for approval. When nothing is left to do, it closes the workspace: `engi-workspace done <id> --outcome "<result in one line>"`.
+
+## Trivial changes
+
+A trivial change needs no reviewer: a typo, a comment, wording in a document that people read, or a renamed local variable. Check the diff yourself, and say in your reply that nobody else reviewed it.
+
+It is not trivial if it changes how anything behaves, even by one line. That includes settings, and text that agents follow, such as prompts and rules. When in doubt, it is tiny, not trivial.
 
 ## Tiny changes
 

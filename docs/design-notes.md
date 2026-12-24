@@ -86,7 +86,7 @@ human
 
 ## Core rules
 
-- **The checker is never the author.** A reviewer starts fresh and sees the brief, the diff and the builder's report, never the builder's reasoning.
+- **The checker is never the author.** Anything built gets a separate reviewer, except a trivial change, such as a typo. A reviewer starts fresh and sees the brief, the diff and the builder's report, never the builder's reasoning.
 - **One writer per scope.** Each builder owns its files. Split scopes before fanning out.
 - **A verdict covers one revision.** Record the revision (such as a commit SHA) before each review. A new revision needs a new verdict. A small fix round needs one reviewer, not the full set.
 - **Fresh agent per round.** A fix round goes to a new agent with a combined brief. The one exception: a manager may fix its own tiny change once.
@@ -99,6 +99,7 @@ human
 
 | Size | Team |
 |---|---|
+| Trivial (can't change how anything behaves) | Manager (makes the edit), no reviewer |
 | Tiny | Manager (makes the edit), 1 reviewer |
 | Normal | Manager, 1 designer, 1 builder, 1–2 reviewers |
 | Contested (two reasonable designs) | Manager, 2–3 designers, a fresh reviewer picks one, the pick is logged in `decisions.tsv` |
@@ -282,6 +283,7 @@ What a runner must provide, whatever its type:
 | 2026-12-24 | Reviewers judge severity by how likely a case is in real use |
 | 2026-12-24 | Agent definitions only point to the router and the role card. All rules stay in the cards, because not every harness has agent definitions |
 | 2026-12-24 | The plugin is named `engi`, so engi mode is `engi:mode`. The repo is also its own marketplace, for local installs |
+| 2026-12-24 | Trivial changes need no reviewer. Anything that changes behavior still does, even one line |
 | 2026-12-24 | First trial of engi mode: it built engi-workspace, with 1 designer, 2 builders and 3 reviewers. Rules that confused those agents were fixed |
 | 2026-12-24 | Rules only managers use (first message, playbooks, triggers, team) are in the manager card, not the router. Drones still read the whole router |
 

@@ -32,7 +32,7 @@ If one of engi's own files is missing or empty, don't invent what it would say. 
 
 ## Core rules
 
-- **The checker is never the author.** Nobody reviews their own work.
+- **The checker is never the author.** Nobody reviews their own work, so anything built gets a separate reviewer. The only exception is a trivial change, which the manager card defines.
 - **One writer per scope.** Write only inside the write scope in your brief. If the work needs a file outside it, ask.
 - **A verdict covers one revision.** If the revision changes, the verdict no longer counts.
 - **Judge by what was done.** Read the actual files, diff or output. A status message is a claim, not evidence.
