@@ -28,12 +28,16 @@ Use it when a spec, a ticket, a design or a clear request says what the result m
 6. Split the work into units. Give each requirement to a unit, and check that none is left over.
 7. Take the first unit through build and review to a PASS. Choose the one that will teach you most about the rest.
 8. Build and review the other units, with what you learned from the first one in their briefs.
-9. Check every requirement against the combined result. List each number with what you ran and what you saw. Start a fix round for any that is not met.
+9. Check every requirement against the combined result. In `requirements.md` in your own folder, list each number with what you ran and what you saw. Start a fix round for any that is not met.
 10. Finish, as "Finish" says. Name any requirement that is not met or not proved.
 
 ## If you are a sub-manager
 
-You can't change your own brief. If your brief has no spec reading, ask your manager to add one. If it has one that already got a PASS, skip steps 2 to 4.
+Look for a spec reading in your brief:
+
+- It has one with a PASS: skip steps 2 to 4.
+- It has one without a PASS: copy it to `spec-reading.md` in your own folder, and go on from step 3.
+- It has none: write it in `spec-reading.md` in step 2.
 
 ## Done when
 

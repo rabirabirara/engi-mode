@@ -24,8 +24,8 @@ Use it when the user wants to know something: how a thing works, why it happens,
 3. Collect the evidence. Look yourself if it is little to read. Otherwise send researchers, as "Brief and spawn" says, with one question each.
 4. Check the sources that the answer depends on most. Open them yourself.
 5. Try to prove the answer wrong. Look for a fact that it doesn't explain, and test it with a small experiment in scratch if you can.
-6. Write down the answer. Give each claim its evidence, and mark it as measured, inferred or a guess.
-7. List what is still open. For each point, name the check or the source that would settle it.
+6. Write the answer in `findings.md` in your own folder. Give each claim its evidence, and mark it as measured, inferred or a guess.
+7. List there what is still open. For each point, name the check or the source that would settle it.
 8. Finish, as "Finish" says. Give the answer first, then how sure you are, the evidence and what is open.
 9. Offer one next step, such as a fix or a design. Don't start it until the user agrees.
 

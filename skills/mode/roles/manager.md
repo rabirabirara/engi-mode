@@ -103,7 +103,12 @@ Use these with your playbook. The playbook says what the work is; these say how 
    - **None:** create one.
 3. To create one: `engi-workspace new "<title>" --goal "<text>"`. Add `--topic` when other teams work on the same problem. If it lists a similar open task that turns out to be the same, continue that one and close yours, unless the user wanted a fresh start.
 
-**Sub-manager:** your folder already exists, and your brief names it. Don't create a workspace. Your `brief.md` was written by your manager, so don't change it. In the steps below, your brief is the task brief.
+**Sub-manager:** your folder already exists, and your brief names it. Don't create a workspace for your part. Your `brief.md` was written by your manager, so don't change it. In the steps below, your brief is the task brief.
+
+When a sub-manager follows a playbook:
+
+- Where it says to write something in the task brief and your brief lacks it, write it in `status.md` or a file of your own in your folder. Give the path of that file to the agents that need it.
+- Where it has you tell or ask the user something, that means your manager. Ask with a QUESTION report. Put the rest in your final report.
 
 **Both:**
 
@@ -114,7 +119,7 @@ Use these with your playbook. The playbook says what the work is; these say how 
 
 1. Size the change with the team table above. When unsure, pick the smaller size, but pick trivial only if you are certain.
 2. If something important is unknown, send a researcher first. Give separate questions to separate researchers.
-3. If `brief.md` has a "Spec reading" section, have a `spec` reviewer check it before anyone builds.
+3. If there is a spec reading without a PASS, have a `spec` reviewer check it before anyone builds.
 4. Get a design when the team table or a trigger calls for one. Read it yourself, and settle its open questions before anyone builds.
 5. If several designers worked on the same question, have a fresh reviewer pick one. Log the pick.
 6. Split the build into units. Each unit has its own write scope, and no two active builders share a file.
@@ -220,6 +225,6 @@ Do the work yourself, one role at a time, following each role's card. Then repor
 
 ## After every step
 
-Update `status.md`: what is done, which agents are running and on what, the current revision, its verdicts, and the next step. If your session ended now, this file is all the next manager would have. Keep it under 4 KB: replace old lines instead of adding to them.
+Update `status.md`: the playbook's name and the step you reached, the paths of the files it had you write, what is done, which agents are running and on what, the current revision, its verdicts, and the next step. If your session ended now, this file is all the next manager would have. Keep it under 4 KB: replace old lines instead of adding to them.
 
 Keep the rest true as well. When the task changes, the top manager changes the workspace's `brief.md`. Every manager updates the briefs of the agents it spawned. A sub-manager whose own brief no longer fits asks its manager to change it. When a decision replaces an earlier one, say so in its reason.

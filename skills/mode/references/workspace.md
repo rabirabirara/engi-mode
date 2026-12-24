@@ -65,6 +65,6 @@ If `engi-workspace` isn't installed, say so in your report or reply, and do the 
 
 1. Look through the folder in `ENGI_WORKSPACES_DIR`, or `~/.local/share/engi/workspaces/` if that isn't set, for a `brief.md` about the same task.
 2. If there is none, create `<date>-<short-name>/` there, with `brief.md`, `status.md`, `decisions.tsv` and `agents/`. Don't write a `task.json`.
-3. Create each agent's folder in `agents/`, with a complete `brief.md` as `references/brief.md` describes. Create its scratch folder at `~/.cache/engi/scratch/<workspace folder name>/<agent-name>/`.
+3. Create each agent's folder in `agents/`, with a complete `brief.md` as `references/brief.md` describes. Create its scratch folder, `<workspace folder name>/<agent-name>/`, in the folder in `ENGI_SCRATCH_DIR`, or in `~/.cache/engi/scratch/` if that isn't set.
 
 The tool can find workspaces made this way later.

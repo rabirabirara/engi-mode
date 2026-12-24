@@ -19,15 +19,15 @@ Use it when the work has several parts that each need their own team, and each p
 
 ## Steps
 
-1. Set up the task, as "Set up" says. Write in the task brief one check that shows the whole thing working from start to end.
-2. Split the work into parts that can each be checked alone. For each, write its result, its check and which parts it depends on.
-3. Settle what the parts share: interfaces, data formats, names, and who owns each shared file. Get a design for it, as "Plan the team" says, and get it reviewed.
-4. Write the shared decisions in the task brief. Copy the ones that apply into the brief of each part.
-5. Give each part a team or a sub-manager, as "Sub-managers" says. Check that no write scopes overlap.
-6. Run one part to the end, up to its PASS. Choose the one that uses most of what is shared.
-7. Correct the split, the shared decisions and the other briefs with what you learned.
-8. Run the other parts. Work on parts side by side only when they don't depend on each other.
-9. Join each part to the rest when it comes back, and run them together. Don't leave this to the end.
+1. Set up the task, as "Set up" says. Write in the task brief one check that shows the whole working from start to end.
+2. If there is a spec, write the spec reading and get its PASS, as steps 2 to 4 of `../build-from-spec/SKILL.md` say.
+3. Split the work into parts that can each be checked alone. For each, write its result, its check and which parts it depends on. Give each requirement to a part, with none left over.
+4. Settle what the parts share: interfaces, data formats, names, and who owns each shared file. Get a reviewed design for it, as "Plan the team" says.
+5. Decide who gets each part, a team or a sub-manager, as "Sub-managers" says. Check that no write scopes overlap. Don't start any yet.
+6. Write the shared decisions in the task brief. In each part's brief, put the decisions that apply, its requirements and the PASS of the spec reading.
+7. Start only the part that uses most of what is shared, and run it up to its PASS.
+8. Correct the split, the shared decisions and the other briefs with what you learned.
+9. Run the other parts, side by side only when they don't depend on each other. Join each part to the rest when it comes back, and test them together.
 10. Run the check of the whole on the combined revision, then finish as "Finish" says.
 
 ## If something shared must change

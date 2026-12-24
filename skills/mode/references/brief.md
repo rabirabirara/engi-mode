@@ -56,6 +56,7 @@ When the work starts from a written spec, add a **Spec reading** section: each r
 - Scratch: <absolute path>
 - Write scope: <exact files or folders, or "read-only">
 - Effort: <level>
+- Lens: <code-quality, functional, unit-testing or spec, for a reviewer>
 - Revision: <what to review or start from, such as "commit <hash> on branch <name>">
 - Compare with: <the revision before the change, for a reviewer>
 - Result file: <absolute path, for a designer, reviewer or researcher>

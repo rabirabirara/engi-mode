@@ -51,13 +51,14 @@ Every task has one workspace: a folder where the state of the work lives, so tha
 | `report.md` | The agent's final report | The agent |
 | `design.md`, `review.md` or `findings.md` | A designer's, reviewer's or researcher's result | The agent |
 | `status.md` | What is done, what is running, what is next | A manager, after every step |
+| A file that a playbook names, such as `reproduction.md` | What that step found | A manager |
 | `decisions.tsv` | One decision per line: date, decision, reason | A manager |
 | `pending-approvals.md` | Actions ready to run once the user approves | The top manager |
 
 - **Read anything, write only your own folder.** A manager also makes its agents' folders and writes their briefs.
 - A write scope of "read-only" means that you write nothing except your own folder and your scratch folder.
 - If a write to your own folder is refused, put the content in your report and say so. Your manager saves it.
-- Raw data, logs and experiments go in the scratch folder, never in the workspace. Your brief names yours. The top manager uses `~/.cache/engi/scratch/<workspace folder name>/`.
+- Raw data, logs and experiments go in the scratch folder, never in the workspace. Your brief names yours. The top manager uses the folder `<workspace folder name>/` in `ENGI_SCRATCH_DIR`, or in `~/.cache/engi/scratch/` if that isn't set.
 - A drone that makes a decision puts it in NOTES. Its manager records it.
 
 ## Proof

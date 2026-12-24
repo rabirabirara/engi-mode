@@ -20,13 +20,13 @@ Use it when something does the wrong thing, fails or stopped working.
 ## Steps
 
 1. Set up the task, as "Set up" says. Write in the task brief what the user saw, in their words, and what they expected.
-2. Reproduce the problem the way the user saw it. Save the exact steps and the output.
-3. Find the cause. Follow the wrong result back to where it first goes wrong. State the cause in one sentence that explains everything you saw.
-4. Search for other places with the same cause. List them, and mark which ones are in scope.
-5. Size the fix and choose the team, as "Plan the team" says. The test and the fix are one unit, for one builder.
-6. Get a test that fails because of the cause. See it fail before anything is fixed.
-7. Get the cause fixed in every place that is in scope. See the new test and the area's tests pass.
-8. Repeat the saved steps from when you reproduced the problem. See that the problem is gone.
+2. Reproduce the problem the way the user saw it. Save the exact steps and the output in `reproduction.md` in your own folder.
+3. Find the cause. Follow the wrong result back to where it first goes wrong. Add the cause to that file, in one sentence that explains all you saw.
+4. Search for other places with the same cause. List them there too, and mark which are in scope.
+5. Size the fix and choose the team, as "Plan the team" says. The test and the fix are one unit.
+6. Get the unit built: a test that fails because of the cause, and a fix in every place in scope.
+7. Check the new test yourself. In a scratch copy without the fix, it fails because of the cause. With the fix, it and the area's tests pass.
+8. Repeat the saved steps. See that the problem is gone.
 9. Get a PASS, as "Review" and "Fix rounds" say. After any fix round, repeat the saved steps.
 10. Finish, as "Finish" says. Give the cause, the fix, and the places you found but didn't change.
 
