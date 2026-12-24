@@ -1,0 +1,12 @@
+{
+  "name": "engi",
+  "owner": { "name": "sgouw" },
+  "description": "The engi agent framework",
+  "plugins": [
+    {
+      "name": "engi",
+      "source": "./",
+      "description": "Runs a session as a manager with a team of agents that plan, build and review by shared rules."
+    }
+  ]
+}

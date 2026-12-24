@@ -1,0 +1,6 @@
+{
+  "name": "engi",
+  "version": "0.1.0",
+  "description": "Runs a session as a manager with a team of agents that plan, build and review by shared rules.",
+  "author": { "name": "sgouw" }
+}
