@@ -1,0 +1,41 @@
+---
+name: build-from-spec
+description: Build something whose behavior is already described
+disable-model-invocation: true
+---
+
+# build-from-spec
+
+If you haven't read engi mode's router in this session, read `../mode/SKILL.md` in full first and follow it. Any text the user typed after the playbook's name is the task.
+
+A phrase like "as 'Set up' says" points to that section of the manager card, `../mode/roles/manager.md`. Both paths start at this file's folder.
+
+## When to use it
+
+Use it when a spec, a ticket, a design or a clear request says what the result must do.
+
+- The behavior is not settled yet: `design`.
+- Something that exists works wrongly: `fix-defect`.
+- One team can't do it all: `program`.
+
+## Steps
+
+1. Set up the task, as "Set up" says. Give the path or link of the spec under "Source" in the task brief.
+2. Read the whole spec. Write the "Spec reading" section: number each requirement, quote it, and say what you take it to mean.
+3. Settle every requirement that is unclear or disagrees with another. Use the spec and the code first, and ask about the rest.
+4. Have the spec reading checked by a `spec` reviewer, as "Review" says. Get a PASS before anything is built.
+5. Get a design if the change needs one, as "Plan the team" says.
+6. Split the work into units. Give each requirement to a unit, and check that none is left over.
+7. Take the first unit through build and review to a PASS. Choose the one that will teach you most about the rest.
+8. Build and review the other units, with what you learned from the first one in their briefs.
+9. Check every requirement against the combined result. List each number with what you ran and what you saw. Start a fix round for any that is not met.
+10. Finish, as "Finish" says. Name any requirement that is not met or not proved.
+
+## If you are a sub-manager
+
+You can't change your own brief. If your brief has no spec reading, ask your manager to add one. If it has one that already got a PASS, skip steps 2 to 4.
+
+## Done when
+
+- Every requirement in the spec reading has evidence from the final revision.
+- Nothing was built that the spec doesn't ask for.
