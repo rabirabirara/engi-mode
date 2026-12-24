@@ -95,9 +95,9 @@ Use these with your playbook. The playbook says what the work is; these say how 
 
 1. Search for the task: `engi-workspace find <words>`. Try other words before you decide that there is none.
 2. Choose:
-   - **An open workspace for the same task:** continue it. Run `engi-workspace show <id>` and go on from its status. If `status.md` changed within the last hour and you didn't change it, another manager may be at work: ask the user first. An agent shown as `working` that you didn't start is from an earlier session. Treat it as stopped: look at what it left behind, then give the rest to a fresh agent.
+   - **An open workspace for the same task:** continue it. Run `engi-workspace show <id>` and go on from its status. Look at when the file `status.md` was last changed. If that was within the last hour and it wasn't you, another manager may be at work: ask the user first. An agent shown as `working` that you didn't start is from an earlier session. Treat it as stopped: look at what it left behind, then give the rest to a fresh agent.
    - **A closed one:** it is finished. Read it for what was learned, then create a new one.
-   - **The user wants a fresh start:** create a new one, even if the old one is open.
+   - **The user wants a fresh start:** create a new one, even if the old one is open. Then close the old one, so that nobody continues it by mistake: `engi-workspace done <old id> --outcome "replaced by <new id>"`. Leave it open only if the user still wants it.
    - **None:** create one.
 3. To create one: `engi-workspace new "<title>" --goal "<text>"`. Add `--topic` when other teams work on the same problem. If it lists a similar open task that turns out to be the same, continue that one and close yours, unless the user wanted a fresh start.
 
