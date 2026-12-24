@@ -85,7 +85,7 @@ Keep every change easy to undo, and find out who depends on a thing before you c
 Do:
 
 - Search for everything that uses what you change: callers, settings, documents, stored data and other projects.
-- Keep the behavior that others rely on. If it must change, update what is in your scope and report the rest.
+- Keep the behavior that others rely on. If it must change, update everything that depends on it. If any of that is outside your scope, ask first.
 - Make changes in small steps that each work and can each be undone.
 - Before you delete or overwrite something, look at what it holds and make sure that it can be restored.
 - Try a risky step on a copy first.

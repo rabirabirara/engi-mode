@@ -52,7 +52,7 @@ Built-in roles:
 
 | Role | Does | Never |
 |---|---|---|
-| Manager | Owns a change or a project. Writes briefs, picks the team, runs fan-outs, verifies work, gives the verdict, reports upward | Writes code, except on a tiny change. Accepts work without a reviewer's PASS on the current revision |
+| Manager | Owns a change or a project. Writes briefs, picks the team, runs fan-outs, verifies work, gives the verdict, reports upward | Writes code, except on a tiny or trivial change. Accepts work without a reviewer's PASS on the current revision, except a trivial change |
 | Designer | Writes the technical design for a change | Writes production code |
 | Builder | Writes code and data files for one unit inside a clear write scope | Writes outside its scope. Reviews its own work |
 | Reviewer | Checks one lens on one revision, returns PASS, ISSUES, or BLOCKED with evidence | Edits the change |
@@ -85,7 +85,7 @@ human
 
 ## Core rules
 
-- **The checker is never the author.** Anything built gets a separate reviewer, except a trivial change, such as a typo. A reviewer starts fresh and sees the brief, the diff and the builder's report, never the builder's reasoning.
+- **The checker is never the author.** Anything built gets a separate reviewer, unless the whole change is trivial, such as a typo. A reviewer starts fresh and sees the brief, the diff and the builder's report, never the builder's reasoning.
 - **One writer per scope.** Each builder owns its files. Split scopes before fanning out.
 - **A verdict covers one revision.** Record the revision (such as a commit SHA) before each review. A new revision needs a new verdict. A small fix round needs one reviewer, not the full set.
 - **Fresh agent per round.** A fix round goes to a new agent with a combined brief. The one exception: a manager may fix its own tiny change once.
@@ -98,7 +98,7 @@ human
 
 | Size | Team |
 |---|---|
-| Trivial (can't change how anything behaves) | Manager (makes the edit), no reviewer |
+| Trivial (can't change behavior or meaning) | Manager (makes the edit), no reviewer |
 | Tiny | Manager (makes the edit), 1 reviewer |
 | Normal | Manager, 1 designer, 1 builder, 1–2 reviewers |
 | Contested (two reasonable designs) | Manager, 2–3 designers, a fresh reviewer picks one, the pick is logged in `decisions.tsv` |
