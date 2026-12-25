@@ -6,7 +6,15 @@ The roles, the step lists and the principles that the agents follow are files in
 
 ## Install
 
-You need Python 3.12 or newer, and the `engi-workspace` command, which keeps the notes of each task and has its own repository.
+You need Python 3.12 or newer.
+
+engi keeps the notes of each task with the `engi-workspace` command, from [its own repository](https://github.com/rabirabirara/engi-workspace). To install it with [uv](https://docs.astral.sh/uv/) from your copy of that repository:
+
+```sh
+uv tool install /path/to/engi-workspace
+```
+
+Without that command, agents make the same folders by hand.
 
 This repository is also a plugin marketplace that holds one plugin, `engi`. To install it in Claude Code from your copy:
 
@@ -96,6 +104,6 @@ python3 skills/mode/scripts/engi_config.py list
 
 ## More
 
-- [Design notes](docs/design-notes.md): how engi mode works, and why.
-- [TODO](TODO.md): what is planned.
+- [Design notes](docs/design-notes.md): how engi mode works, and why. "Configuration" there describes what is planned but not built.
+- [TODO](TODO.md): open work.
 - Tests: `python3 -m unittest discover -s tests`
