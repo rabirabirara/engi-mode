@@ -35,19 +35,9 @@ A playbook is the list of steps for one kind of task. Pick one and copy its step
 
 Update `status.md` as you go through the steps, as "After every step" describes.
 
-<!-- engi:playbooks:start -->
-| Playbook | Use it to |
-|---|---|
-| `investigate` | Answer a question or find a cause, without changing anything |
-| `fix-defect` | Fix something that works wrongly |
-| `build-from-spec` | Build something whose behavior is already described |
-| `design` | Settle how something should work before it is built |
-| `pickup` | Continue a task that another agent started |
-| `program` | Run work too large for one team |
-| `author-skill` | Write or change a skill, role card or playbook |
-<!-- engi:playbooks:end -->
+The list from `scripts/engi_config.py`, which you ran at the start, has every playbook, what it is for and its file. Run it again if you no longer have it.
 
-Each playbook is in `<name>/SKILL.md`, next to the `mode` folder. Open the file by its path.
+If the text the user gave when starting engi mode begins with a playbook's name, use that playbook, and take the rest as the task. If it plainly doesn't fit the task, pick another and tell the user.
 
 If no playbook fits, or its file is missing or empty, write your own step list from the steps below. Save it in your folder as `playbook.md`.
 
@@ -63,18 +53,11 @@ If no playbook fits, or its file is missing or empty, write your own step list f
 | You need to read a lot to answer one question | Send a researcher |
 | Two builders would touch the same file | Split the scope differently, or run them one after the other |
 | Output is large | Put it in the scratch folder and pass the path |
+| The `when` line of a role in the list applies | Use that role, without asking, on top of the team the size calls for |
 
 ## Team
 
-<!-- engi:roles:start -->
-| Role | Does | Never |
-|---|---|---|
-| `manager` | Owns a change or a part of one: briefs, team, checks, verdict | Writes code, except a tiny or trivial change. Accepts work without a PASS on the current revision, except a trivial change |
-| `designer` | Writes the technical design for a change | Writes production code |
-| `builder` | Writes code and data files for one unit, inside its write scope | Writes outside its scope. Reviews its own work |
-| `reviewer` | Checks one revision through one lens, and gives a verdict | Edits the change |
-| `researcher` | Answers one question, with sources | Changes anything |
-<!-- engi:roles:end -->
+The same list has every role: what it does, what it never does, and the agent definition to spawn it with.
 
 Size the team by the change:
 
@@ -131,7 +114,8 @@ When a sub-manager follows a playbook:
 1. Create the agent: `engi-workspace agent <address> <name> --role <role>`. The address is the ID of the workspace, or your own address if you are a sub-manager. That is every name from the top down to you, such as `k3f9/api-team` or `k3f9/api-team/tests-team`. This makes the agent's folder, its scratch folder and a `brief.md` with the paths filled in.
 2. Fill in the rest of that brief, as `references/brief.md` describes. Then run `engi-workspace check <address>/<name>`, which finds blanks you left. It can't tell that something is missing altogether: a reviewer always needs its lens, a revision and one to compare with.
 3. Update `status.md`: this agent's name, what it works on, and what you will do with its report. If your session ends while the agent works, the next manager needs this to continue.
-4. Spawn the agent with its engi definition if there is one for the role, or as a general agent if not. The message needs three absolute paths: the router, its role card and its brief.
+4. Spawn the agent with the definition that the list gives as `agent`, or as a general agent if your harness doesn't have it. The message needs three absolute paths: the router, its role card and its brief. Also copy in the whole `principles` part of the list, so that the agent knows the current ones.
+   Read the card of a role you haven't used before you write its brief. If the role messages teammates, spawn it after them, and add a "Teammates" section to its brief, as `references/brief.md` describes.
 5. **Start with one unit.** Take it through build, review and verdict before you start the others. What you learn there improves every later brief.
 6. Then run units side by side when they don't depend on each other.
 

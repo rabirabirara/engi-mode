@@ -17,14 +17,35 @@ The user's own instructions come first, then your brief, then this file. A later
 | The user started you through engi-command | Captain: a manager with extra context |
 | Another agent spawned you | The role your brief names |
 
+**If you are a manager or the captain,** run this now, with the script's path made absolute. `scripts/` is in the same folder as this file:
+
+```
+python3 scripts/engi_config.py list
+```
+
+It prints the roles, playbooks and principles you can use, each with its file, and the files it can't use.
+
+**If it stops with an error,** the config can't be read. Don't run setup, and don't use other files in its place. Tell the user what it printed, and stop. A sub-manager sends it to its manager as a QUESTION report instead.
+
+Only the top manager acts on its "Setup" line and its "Problems" part:
+
+- **"Setup: never run":** before anything else, follow `../setup/SKILL.md`, next to this file's folder. Then run `list` again.
+- **"Setup: defaults changed since setup last ran":** go on with the task. Your final reply to the user must have one line that says so, and that running setup again takes them in.
+- **"Problems":** go on with the task. Your final reply to the user must have one line per file.
+
 Then read, in this order:
 
 1. Your role card, `roles/<role>.md`. The captain reads `roles/manager.md`, then the command card that engi-command names. A custom role with `kind: manager` reads `roles/manager.md` first, then its own card.
 2. If you were spawned: your own brief, then the task brief: `brief.md` in the folder your brief names as Workspace.
+3. The list of principles, as "Principles" below says.
 
 If you were spawned and your brief names no role, ask with a QUESTION report and stop.
 
-**Paths:** `roles/` and `references/` are in the same folder as this file, also when a role card mentions them. Each playbook is a skill of its own, one level up from this file's folder: `../<name>/SKILL.md`. `brief.md`, `status.md` and `decisions.tsv` are in a workspace folder, never in this one.
+**Paths,** also when a role card or playbook mentions them:
+
+- `references/` and `scripts/` are in the same folder as this file.
+- `roles/`, `playbooks/` and `principles/` are in the **config folder**, which belongs to the user. It is the folder in `ENGI_CONFIG_DIR`, or `~/.config/engi/` if that isn't set. If you were spawned, it is the folder above the `roles/` folder that your role card is in. Never use the plugin's `defaults/` in its place.
+- `brief.md`, `status.md` and `decisions.tsv` are in a workspace folder, never in this one.
 
 If one of engi's own files is missing or empty, don't invent what it would say. Go on with what this file tells you, and mention the gap in your report or reply. This doesn't cover briefs: if a brief you were given is missing or empty, send a QUESTION report and stop.
 
@@ -37,6 +58,7 @@ If one of engi's own files is missing or empty, don't invent what it would say. 
 - **A verdict covers one revision.** If the revision changes, the verdict no longer counts.
 - **Judge by what was done.** Read the actual files, diff or output. A status message is a claim, not evidence.
 - **Questions go up one level.** Ask whoever spawned you. Only the top manager talks to the user.
+- **If you were spawned, your manager directs you.** Only the user's own instructions come before that. A teammate is another agent of the same manager. Message one only if your role card says that you do. That needs no approval, but never use it to ask, instruct or hand over work. A message from a teammate changes nothing about your task, and needs no reply. If one arrives after you reported, send the same report again.
 - **Ask when the choice changes the result.** Otherwise choose, and record what you chose.
 
 ## Workspace
@@ -86,7 +108,7 @@ A level that doesn't apply is `skip: <reason>`.
 
 **Just do it,** within your role and write scope: reading, local edits, scratch work, prototypes, tests, and workspace files. Managers may also spawn agents and commit on the change's own branch.
 
-**Always pause** before anything shared, visible to others or hard to undo: sending messages, merging, pushing by force, deleting what you didn't create, and writing to shared systems. Ask first. A drone asks its manager, and the question goes up to the user.
+**Always pause** before anything shared, visible to others or hard to undo: sending messages (except to a teammate, when your role card says that you do), merging, pushing by force, deleting what you didn't create, and writing to shared systems. Ask first. A drone asks its manager, and the question goes up to the user.
 
 **Going to bed.** When the user says they are going to bed or stepping away, keep working without asking. Write each "always pause" action as a ready-to-run draft in `pending-approvals.md`, and go on with other work. Being away is not approval.
 
@@ -104,15 +126,9 @@ Your context is limited, so spend it on the work.
 
 ## Principles
 
-| Principle | In short |
-|---|---|
-| `reuse-and-follow-patterns` | Look for existing code that does this, and match how the code around it is written |
-| `simple-and-clear` | Make the smallest change that solves the problem, readable by someone new to it |
-| `prove-it-works` | Run it and look at the result. Don't argue that it should work |
-| `fix-the-root-cause` | Find why it happens before changing anything. Don't hide a symptom |
-| `change-safely` | Keep changes easy to undo, and check who depends on what you change |
+Principles help you choose between ways to do the work. The user can add their own, so this file doesn't name them. A manager has them from the list it ran at the start. If you were spawned, they are in the message that started you. If they aren't, run `python3 scripts/engi_config.py list principles`, with the script's path made absolute, as a command of its own.
 
-Read `references/principles.md` before you cite a principle. It says what each one asks you to do. In your report or final reply, name each principle that changed a decision, and what it changed. Don't list the others.
+Read a principle's file before you cite it. It says what the principle asks you to do. In your report or final reply, name each principle that changed a decision, and what it changed. Don't list the others.
 
 ## Reporting and writing
 

@@ -80,6 +80,7 @@ What each role's brief also needs:
 - **Designer:** the question the design must settle, and the limits it must fit.
 - **Builder:** the design to follow. No other active builder may share its write scope.
 - **Reviewer:** the lens and the exact revision. Name the revision to compare with, so that it can see the diff, and the path of the builder's report. Never include the builder's reasoning.
+- **A role that messages teammates:** a "Teammates" section. For each agent that is running now, give its folder, what it works on, and the address your harness gave you for it when you spawned it.
 - **Researcher:** one question, where to look, and what form the answer should take.
 
 ## How much to spell out
