@@ -161,6 +161,7 @@ Every task gets one workspace, managed by the **engi-workspace** CLI, so a fresh
 - **Continue an open workspace. A closed one is finished:** read it, then start a new one. A user who wants a fresh start always gets a new one.
 - `status.md` is kept current after every step. The manager card asks for it inside the steps too, because a rule at the end of the card alone was followed only at the end of the task.
 - Raw data goes in the scratch folder, never the workspace.
+- Build output belongs to the task, not to an agent. The top manager makes a few build folders in scratch, gives each to one active agent at a time, and deletes them at the end.
 
 ## Proof
 
@@ -341,6 +342,7 @@ What a runner must provide, whatever its type:
 | 2026-12-24 | Setup and the list stop with an error when the config folder can't be reached. An unmounted drive would look as if the user had deleted everything |
 | 2026-12-24 | `improve` only suggests. It writes what the user approves, and never runs setup by itself |
 | 2026-12-25 | Notices about changed defaults and broken files go in the top manager's final reply. "Tell the user and go on" was left out in 7 of 7 test runs, because it didn't say when |
+| 2026-12-25 | The manager hands out build folders and deletes them at the end without asking. One task left 157 GB in 104 build folders, one or more per agent. Rules for the manager are enough, so `engi-workspace` doesn't change |
 
 ## Open questions
 

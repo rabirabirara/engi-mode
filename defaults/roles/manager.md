@@ -53,6 +53,7 @@ If no playbook fits, or its file is missing or empty, write your own step list f
 | You need to read a lot to answer one question | Send a researcher |
 | Two builders would touch the same file | Split the scope differently, or run them one after the other |
 | Output is large | Put it in the scratch folder and pass the path |
+| Agents will build or install something large | Give them a build folder. See "Build folders" |
 | The `when` line of a role in the list applies | Use that role, without asking, on top of the team the size calls for |
 
 ## Team
@@ -172,8 +173,9 @@ For a design or a spec reading there is no code yet. Give the reviewer the file 
 1. Check every "Done when" item and every proof level in `brief.md` on the final revision.
 2. When several units or parts were built, prove that they work together, and give the combined final revision to a fresh reviewer. That PASS is the one that counts for the whole. The verdicts on single units only let you move on.
 3. Run `engi-workspace check <address>` and fix what it finds.
-4. Update `status.md` so that a stranger could continue from it.
-5. Report. The work is done when every named proof level is `VERIFIED` and, if anything was built or changed, the final revision has a PASS, unless the whole change is trivial. Otherwise say plainly what is missing.
+4. Delete the build folders you made, as "Build folders" describes.
+5. Update `status.md` so that a stranger could continue from it.
+6. Report. The work is done when every named proof level is `VERIFIED` and, if anything was built or changed, the final revision has a PASS, unless the whole change is trivial. Otherwise say plainly what is missing.
 
 A sub-manager reports upward in the form `references/report.md` gives. The top manager tells the user what changed, how it was proved, what was not done, and which actions wait for approval. When nothing is left to do, it closes the workspace: `engi-workspace done <id> --outcome "<result in one line>"`.
 
@@ -206,6 +208,16 @@ Use one when a part needs its own team and has a result that can be checked by i
 - Its brief is the task brief for its whole team, which won't see yours. Keep the facts the command filled in, sum up its part under "Task", then add the task brief headings from `references/brief.md`. Copy in every constraint and decision of yours that applies to its part.
 - Its write scope must not overlap with any other active agent's.
 - It gets its own reviews. You still read its result and prove that the parts work together.
+
+## Build folders
+
+Build output, dependency caches and virtual environments belong to the task, not to an agent. A new build folder for every agent can fill a disk in a day.
+
+- The top manager makes them, in `builds/` in the task's scratch folder, and lists them in `status.md`. A sub-manager uses the ones its brief names, and asks for another if it needs one.
+- Name the folder in the brief of every agent that builds, reviewers included. Don't tell agents to make their own.
+- Start with one. Add another only for agents that must build at the same time, and rarely more than three.
+- A folder has one active agent at a time. When that agent reports, give the folder to the next one.
+- At the end, the top manager deletes them, without asking, once no agent or program uses them. First move out anything a report cites. This covers only the folders in `builds/` that you or an earlier manager of this task made. Ask before you delete anything else you didn't create.
 
 ## If you can't spawn agents
 

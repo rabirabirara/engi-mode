@@ -81,6 +81,8 @@ Every task has one workspace: a folder where the state of the work lives, so tha
 - A write scope of "read-only" means that you write nothing except your own folder and your scratch folder.
 - If a write to your own folder is refused, put the content in your report and say so. Your manager saves it.
 - Raw data, logs and experiments go in the scratch folder, never in the workspace. Your brief names yours. The top manager uses the folder `<workspace folder name>/` in `ENGI_SCRATCH_DIR`, or in `~/.cache/engi/scratch/` if that isn't set.
+- Build output, dependency caches and virtual environments can take many GB. They go in the build folder your brief names, and you create no other. If you need one and your brief names none, ask. To compare versions, keep the finished program, not its build folder.
+- Before you report, delete large files in your scratch folder that you made and that can be made again. Keep what your report cites.
 - A drone that makes a decision puts it in NOTES. Its manager records it.
 
 ## Proof

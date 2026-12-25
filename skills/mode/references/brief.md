@@ -54,6 +54,7 @@ When the work starts from a written spec, add a **Spec reading** section: each r
 - Workspace: <absolute path of the folder with the task brief>
 - Your folder: <absolute path>
 - Scratch: <absolute path>
+- Build folder: <absolute path, for an agent that builds or installs something large. The command doesn't add this line>
 - Write scope: <exact files or folders, or "read-only">
 - Effort: <level>
 - Lens: <code-quality, functional, unit-testing or spec, for a reviewer>
