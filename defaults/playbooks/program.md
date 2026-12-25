@@ -1,14 +1,11 @@
 ---
 name: program
 description: Run work too large for one team
-disable-model-invocation: true
 ---
 
 # program
 
-If you haven't read engi mode's router in this session, read `../mode/SKILL.md` in full first and follow it. Any text the user typed after the playbook's name is the task.
-
-A phrase like "as 'Set up' says" points to that section of the manager card, `../mode/roles/manager.md`. Both paths start at this file's folder.
+A phrase like "as 'Set up' says" points to that section of the manager card, `roles/manager.md`.
 
 ## When to use it
 
@@ -20,7 +17,7 @@ Use it when the work has several parts that each need their own team, and each p
 ## Steps
 
 1. Set up the task, as "Set up" says. Write in the task brief one check that shows the whole working from start to end.
-2. If there is a spec, write the spec reading and get its PASS, as steps 2 to 4 of `../build-from-spec/SKILL.md` say.
+2. If there is a spec, write the spec reading and get its PASS, as steps 2 to 4 of `playbooks/build-from-spec.md` say.
 3. Split the work into parts that can each be checked alone. For each, write its result, its check and which parts it depends on. Give each requirement to a part, with none left over.
 4. Settle what the parts share: interfaces, data formats, names, and who owns each shared file. Get a reviewed design for it, as "Plan the team" says.
 5. Decide who gets each part, a team or a sub-manager, as "Sub-managers" says. Check that no write scopes overlap. Don't start any yet.

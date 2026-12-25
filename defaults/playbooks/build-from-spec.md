@@ -1,14 +1,11 @@
 ---
 name: build-from-spec
 description: Build something whose behavior is already described
-disable-model-invocation: true
 ---
 
 # build-from-spec
 
-If you haven't read engi mode's router in this session, read `../mode/SKILL.md` in full first and follow it. Any text the user typed after the playbook's name is the task.
-
-A phrase like "as 'Set up' says" points to that section of the manager card, `../mode/roles/manager.md`. Both paths start at this file's folder.
+A phrase like "as 'Set up' says" points to that section of the manager card, `roles/manager.md`.
 
 ## When to use it
 
