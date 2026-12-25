@@ -5,6 +5,7 @@ import difflib
 import os
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 OK, ERROR = 0, 2
@@ -125,20 +126,33 @@ def _plugin_defaults() -> dict[str, bytes]:
 
 
 def _check_folders(config: Path) -> None:
-    """Stop if a folder is there but can't be read, else its files would look as if the user had deleted them."""
+    """Stop if a folder can't be reached, else its files would look as if they never existed or were deleted.
+
+    Only the config folder and those inside it may be absent, and `~/.config`, which setup creates.
+    """
+    for folder in reversed(config.parents):
+        if not _reachable(folder, os.stat) and os.environ.get("ENGI_CONFIG_DIR"):
+            raise _unreachable(folder, "it doesn't exist")
     for root in (config, config / SEEN):
         for folder in (root, *(root / kind for kind in FIELDS)):
-            try:
-                os.listdir(os.path.join(folder, "."))  # the "." also needs the right to open files in the folder
-            except FileNotFoundError:
-                if not folder.is_symlink():
-                    continue  # truly absent
-                reason = "a link that leads nowhere"
-            except OSError as error:
-                reason = error.strerror
-            else:
-                continue
-            raise ConfigError(f"can't be read as a folder: {folder} ({reason}). Nothing was changed")
+            _reachable(folder, os.listdir)
+
+
+def _reachable(folder: Path, look: Callable[[str], object]) -> bool:
+    """False if the folder is absent. Any other reason why it can't be read is an error."""
+    try:
+        look(os.path.join(folder, "."))  # the "." also needs the right to open files in the folder
+    except FileNotFoundError:
+        if folder.is_symlink():
+            raise _unreachable(folder, "a link that leads nowhere") from None
+        return False
+    except OSError as error:
+        raise _unreachable(folder, error.strerror) from None
+    return True
+
+
+def _unreachable(folder: Path, reason: str) -> ConfigError:
+    return ConfigError(f"can't be read as a folder: {folder} ({reason}). Nothing was changed")
 
 
 def _contents(folder: Path) -> dict[str, bytes]:

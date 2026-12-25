@@ -288,6 +288,29 @@ class Setup(TempCase):
                 with self.subTest(mode=oct(mode), command=command):
                     self.assert_error(self.run_script(command), f"can't be read as a folder: {folder} (")
 
+    def test_unreachable_place_for_the_config_folder_stops_setup_and_list(self):
+        faults = {"absent": lambda path: None, "file": lambda path: path.write_text("x")}
+        if os.name != "nt":  # links need extra rights on Windows
+            faults["link"] = lambda path: path.symlink_to(self.base / "gone")
+        for fault, make in faults.items():
+            place = self.base / fault
+            make(place)
+            before = state(self.base)
+            for config in (place / "engi", place / "deeper/engi"):
+                for command in ("setup", "list"):
+                    with self.subTest(fault=fault, config=config, command=command):
+                        result = self.run_script(command, ENGI_CONFIG_DIR=str(config))
+                        self.assert_error(result, f"can't be read as a folder: {place} (")
+            self.assertEqual(state(self.base), before)
+
+    @unittest.skipIf(os.name == "nt", "links need extra rights on Windows")
+    def test_default_location_below_a_link_that_leads_nowhere(self):
+        (self.base / ".config").symlink_to(self.base / "gone")
+        for command in ("setup", "list"):
+            with self.subTest(command=command):
+                result = self.run_script(command, ENGI_CONFIG_DIR="")
+                self.assert_error(result, f"can't be read as a folder: {self.base / '.config'} (a link that leads nowhere)")
+
     def test_folder_that_is_absent_counts_as_deleted(self):
         self.output("setup")
         shutil.rmtree(self.config / "roles")
