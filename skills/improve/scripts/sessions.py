@@ -17,6 +17,12 @@ BEFORE = 300  # characters of what the agent said before it
 # How an entry starts that the harness wrote, not the user.
 NOT_TYPED = ("<local-command", "<bash-", "<task-notification", "<system-reminder")
 
+# How the result of a tool call starts that the user rejected with a reason. The reason follows.
+REJECTED = (
+    "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, "
+    "the new_string was NOT written to the file). To tell you how to proceed, the user said:"
+)
+
 
 class SessionsError(Exception):
     """An expected error. The message is shown to the user."""
@@ -100,8 +106,15 @@ def run_show(args: argparse.Namespace) -> int:
         print(f"[{message.time[:16]}]")
         if message.before:
             print(f"agent before: ...{message.before[-BEFORE:]}")
-        print(f"user: {message.text[:CUT]}{' [cut]' if len(message.text) > CUT else ''}\n")
+        print(f"user: {_cut(message.text)}\n")
     return OK
+
+
+def _cut(text: str) -> str:
+    """The text without its middle if it is long. People often paste first and ask at the end."""
+    if len(text) <= CUT:
+        return text
+    return f"{text[:CUT // 2]} [cut] {text[-(CUT // 2):]}"
 
 
 def _drafts() -> Path:
@@ -186,7 +199,7 @@ def _queued_text(entry: dict) -> str:
 
 
 def _message_text(entry: dict) -> str:
-    """The text of an entry's message, or nothing if it is the result of a tool."""
+    """The text of an entry's message. Of the results of tools, only the reasons for which the user rejected a call."""
     message = entry.get("message")
     content = message.get("content") if isinstance(message, dict) else None
     if isinstance(content, str):
@@ -194,8 +207,24 @@ def _message_text(entry: dict) -> str:
     if not isinstance(content, list):
         return ""
     blocks = [block for block in content if isinstance(block, dict)]
-    if any(block.get("type") == "tool_result" for block in blocks):
+    results = [block for block in blocks if block.get("type") == "tool_result"]
+    if results:
+        # The user's answers to an agent's question are results too. They stay out.
+        return "\n".join(filter(None, map(_reason, results)))
+    return _joined(blocks)
+
+
+def _reason(result: dict) -> str:
+    """What the user typed when they rejected this tool call, or nothing for any other result."""
+    content = result.get("content")
+    if isinstance(content, list):
+        content = _joined([block for block in content if isinstance(block, dict)])
+    if not result.get("is_error") or not isinstance(content, str) or not content.startswith(REJECTED):
         return ""
+    return content.removeprefix(REJECTED).strip()
+
+
+def _joined(blocks: list[dict]) -> str:
     return "\n".join(block.get("text") or "" for block in blocks if block.get("type") == "text")
 
 
