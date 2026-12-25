@@ -111,7 +111,7 @@ When a sub-manager follows a playbook:
 
 ### 3. Brief and spawn
 
-1. Create the agent: `engi-workspace agent <address> <name> --role <role>`. The address is the ID of the workspace, or your own address if you are a sub-manager. That is every name from the top down to you, such as `k3f9/api-team` or `k3f9/api-team/tests-team`. This makes the agent's folder, its scratch folder and a `brief.md` with the paths filled in.
+1. Create the agent: `engi-workspace agent <address> <name> --role <role>`. If the role has `kind: manager`, add `--manager`, or it can't create agents of its own. The address is the ID of the workspace, or your own address if you are a sub-manager. That is every name from the top down to you, such as `k3f9/api-team` or `k3f9/api-team/tests-team`. This makes the agent's folder, its scratch folder and a `brief.md` with the paths filled in.
 2. Fill in the rest of that brief, as `references/brief.md` describes. Then run `engi-workspace check <address>/<name>`, which finds blanks you left. It can't tell that something is missing altogether: a reviewer always needs its lens, a revision and one to compare with.
 3. Update `status.md`: this agent's name, what it works on, and what you will do with its report. If your session ends while the agent works, the next manager needs this to continue.
 4. Spawn the agent with the definition that the list gives as `agent`, or as a general agent if your harness doesn't have it. The message needs three absolute paths: the router, its role card and its brief. Also copy in the whole `principles` part of the list, so that the agent knows the current ones.
@@ -202,7 +202,7 @@ If it turns out not to be tiny, stop editing and size it again.
 Use one when a part needs its own team and has a result that can be checked by itself.
 
 - Give it a goal, the limits it must fit and which decisions it may make alone. Leave the details to it.
-- Create it with `--role manager`. Its folder is inside yours, with its own status, decisions and agents.
+- Create it with `--role manager`, or with the name of a custom role that has `kind: manager`. Add `--manager` in both cases. Its folder is inside yours, with its own status, decisions and agents.
 - Its brief is the task brief for its whole team, which won't see yours. Keep the facts the command filled in, sum up its part under "Task", then add the task brief headings from `references/brief.md`. Copy in every constraint and decision of yours that applies to its part.
 - Its write scope must not overlap with any other active agent's.
 - It gets its own reviews. You still read its result and prove that the parts work together.
