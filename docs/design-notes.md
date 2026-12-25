@@ -180,6 +180,8 @@ Each level ends `VERIFIED`, `NOT VERIFIED` or `INCONCLUSIVE`. Inconclusive is no
 
 ## Autonomy
 
+Agents keep working until the task is done or they can't go further. A blocked part doesn't stop the others.
+
 Three tiers:
 
 - **Just do it.** Reading anything, local edits, scratch work, prototypes, spawning agents, workspace edits, tests, commits on the change's own branch.
@@ -240,7 +242,9 @@ Setup compares the user's file, the plugin's default, and the copy in `.defaults
 
 ### Improve
 
-`/engi:improve` reads what the user said in past sessions and what agents recorded in workspaces. It suggests at most five roles, playbooks or principles, each with evidence and a draft. One of these is enough evidence:
+`/engi:improve` turns lessons into roles, playbooks and principles. By default it looks only at the current task, and the top manager invokes it at the end of each task that isn't trivial. It writes at most three lessons to `lessons.md` in the workspace, and suggests a file or a change for each. It reads no old sessions and starts no agents, so it costs little.
+
+When the user asks for past sessions, it reads what they said there and what agents recorded in workspaces, and makes at most five suggestions. One of these is enough evidence:
 
 - the user showed the pattern in at least two sessions
 - the user said it once as a standing rule
@@ -343,6 +347,8 @@ What a runner must provide, whatever its type:
 | 2026-12-24 | `improve` only suggests. It writes what the user approves, and never runs setup by itself |
 | 2026-12-25 | Notices about changed defaults and broken files go in the top manager's final reply. "Tell the user and go on" was left out in 7 of 7 test runs, because it didn't say when |
 | 2026-12-25 | The manager hands out build folders and deletes them at the end without asking. One task left 157 GB in 104 build folders, one or more per agent. Rules for the manager are enough, so `engi-workspace` doesn't change |
+| 2026-12-25 | `improve` looks at the current task by default, and the top manager invokes it at the end of each one. Every lesson becomes a suggested role, playbook or principle, which the user approves. Past sessions only on request, because reading them costs much more. Comparing old and new rules by running them isn't part of it, for the same reason |
+| 2026-12-25 | "Keep working until done" is in the router, not a principle. It holds for every agent, and principles are for choosing between ways to work |
 
 ## Open questions
 

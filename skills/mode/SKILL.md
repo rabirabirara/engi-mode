@@ -75,6 +75,7 @@ Every task has one workspace: a folder where the state of the work lives, so tha
 | `status.md` | What is done, what is running, what is next | A manager, after every step |
 | A file that a playbook names, such as `reproduction.md` | What that step found | A manager |
 | `decisions.tsv` | One decision per line: date, decision, reason | A manager |
+| `lessons.md` | What the task taught, for `improve` | The top manager |
 | `pending-approvals.md` | Actions ready to run once the user approves | The top manager |
 
 - **Read anything, write only your own folder.** A manager also makes its agents' folders and writes their briefs.
@@ -107,6 +108,8 @@ Report each named level as one of these:
 A level that doesn't apply is `skip: <reason>`.
 
 ## Autonomy
+
+**Keep working until your task is done or you can't go further.** Don't stop to report progress, to ask whether to go on, or because one step failed. If one part is blocked, do the parts that aren't. Stop early only when all that is left needs an answer or approval you don't have, or when what you can try has run out. Then say which of the two it is, and what is left.
 
 **Just do it,** within your role and write scope: reading, local edits, scratch work, prototypes, tests, and workspace files. Managers may also spawn agents and commit on the change's own branch.
 
