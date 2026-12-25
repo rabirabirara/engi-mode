@@ -25,11 +25,11 @@ class TempCase(unittest.TestCase):
         for folder in ("defaults", "agents", "skills/mode/scripts"):
             shutil.copytree(PLUGIN / folder, self.plugin / folder)
 
-    def run_script(self, *args, **env):
+    def run_script(self, *args, stdout=subprocess.PIPE, **env):
         env = os.environ | {"ENGI_CONFIG_DIR": str(self.config), "HOME": str(self.base)} | env
         return subprocess.run(
             [sys.executable, str(self.plugin / SCRIPT), *args],
-            cwd=self.base, env=env, capture_output=True, encoding="utf-8", timeout=60,
+            cwd=self.base, env=env, stdout=stdout, stderr=subprocess.PIPE, encoding="utf-8", timeout=60,
         )
 
     def output(self, *args, **env):
@@ -47,6 +47,28 @@ class TempCase(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         return path
+
+    def assert_stops_on_unreadable_folder(self, command):
+        """Put a link that leads nowhere, then a file, in the place of each folder in turn."""
+        for name in (".", "roles", "playbooks", "principles", ".defaults", ".defaults/roles"):
+            for fault in ("link", "file"):
+                if fault == "link" and os.name == "nt":  # links need extra rights on Windows
+                    continue
+                with self.subTest(folder=name, fault=fault):
+                    folder, away, gone = self.config / name, self.base / "away", self.base / "gone"
+                    folder.rename(away)
+                    if fault == "link":
+                        folder.symlink_to(gone)
+                        reason = "a link that leads nowhere"
+                    else:
+                        folder.write_text("x")
+                        reason = ""  # the system's own words
+                    try:
+                        self.assert_error(self.run_script(command), f"can't be read as a folder: {folder} ({reason}")
+                        self.assertFalse(gone.exists())
+                    finally:
+                        folder.unlink()
+                        away.rename(folder)
 
     def names(self):
         """The short path of every default."""
@@ -135,6 +157,35 @@ class Setup(TempCase):
         self.assert_seen_is_current()
         self.assertEqual(self.setup_reports(f"edited     {self.NAME}: your version stays", unchanged=16), "")
 
+    def make_conflict(self):
+        """Give a default that setup handles early a conflict, and return the line that shows its diff."""
+        self.output("setup")
+        self.put("playbooks/design.md", "mine\n")
+        self.put("playbooks/design.md", "new default\n", self.defaults)
+        return "\n+++ new default playbooks/design.md\n"
+
+    def test_conflict_is_shown_again_after_setup_failed(self):
+        diff = self.make_conflict()
+        # The name is valid, but too long for the temporary file, so writing it fails for every user.
+        too_long = self.put(f"roles/{'x' * 250}.md", "x", self.defaults)
+        result = self.run_script("setup")
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertNotIn(diff, result.stdout)
+        too_long.unlink()
+        self.assertIn(diff, self.output("setup"))
+        self.assertNotIn(diff, self.output("setup"))
+
+    def test_conflict_is_shown_again_if_its_diff_could_not_be_printed(self):
+        diff = self.make_conflict()
+        reader, writer = os.pipe()
+        os.close(reader)
+        try:
+            result = self.run_script("setup", stdout=writer)
+        finally:
+            os.close(writer)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(diff, self.output("setup"))
+
     def test_own_file_with_the_name_of_a_default_stays(self):
         self.put(self.NAME, "mine\n")
         report = self.output("setup")
@@ -195,6 +246,65 @@ class Setup(TempCase):
             self.assertIn("unchanged  16 files", report)
             self.assertEqual(state(self.config), before)
         self.assertTrue(self.mine.is_dir())
+
+    @unittest.skipIf(os.name == "nt", "links need extra rights on Windows")
+    def test_link_that_leads_nowhere_is_left_alone(self):
+        self.output("setup")
+        target = self.base / "dotfiles.md"
+        self.mine.rename(target)
+        self.mine.symlink_to(target)
+        away = target.rename(self.base / "away.md")
+        self.change_default()
+        before = state(self.config)
+        report = self.output("setup")
+        self.assertRegex(report, rf"(?m)^kept       {self.NAME}: can't be read \(.+\)$")
+        self.assertEqual(state(self.config), before)
+        self.assertFalse(target.exists())
+        away.rename(target)
+        self.setup_reports(f"updated    {self.NAME}", unchanged=16)
+
+    def test_folder_that_cannot_be_read_stops_setup(self):
+        self.output("setup")
+        self.mine.write_text("mine\n")
+        self.change_default()
+        self.put("roles/reviewer.md", "new default\n", self.defaults)
+        before = state(self.base)
+        self.assert_stops_on_unreadable_folder("setup")
+        self.assertEqual(state(self.base), before)
+        self.setup_reports(
+            f"conflict   {self.NAME}: your version stays, but the default changed too. See the changes below",
+            "updated    roles/reviewer.md",
+            unchanged=15,
+        )
+
+    @unittest.skipIf(os.name == "nt" or os.geteuid() == 0, "permissions don't stop this user")
+    def test_folder_without_permission_stops_setup_and_list(self):
+        self.output("setup")
+        folder = self.config / "roles"
+        self.addCleanup(folder.chmod, 0o700)
+        for mode in (0o000, 0o400, 0o100):
+            folder.chmod(mode)
+            for command in ("setup", "list"):
+                with self.subTest(mode=oct(mode), command=command):
+                    self.assert_error(self.run_script(command), f"can't be read as a folder: {folder} (")
+
+    def test_folder_that_is_absent_counts_as_deleted(self):
+        self.output("setup")
+        shutil.rmtree(self.config / "roles")
+        deleted = [name for name in self.names() if name.startswith("roles/")]
+        self.setup_reports(
+            *(f"deleted    {name}: you deleted it, so it stays deleted" for name in deleted), unchanged=12
+        )
+        self.assertFalse((self.config / "roles").exists())
+        self.assertIn("Setup: up to date\n\n## roles\n\n## playbooks\n", self.output("list"))
+
+    def test_file_is_replaced_in_one_step(self):
+        self.output("setup")
+        old = self.mine.read_bytes()
+        os.link(self.mine, self.base / "old.md")  # writing into the file itself would change this one too
+        self.change_default()
+        self.setup_reports(f"updated    {self.NAME}", unchanged=16)
+        self.assertEqual((self.base / "old.md").read_bytes(), old)
 
     def test_other_files_are_not_looked_at(self):
         own = [self.put("roles/mine.md", "x"), self.put("playbooks/notes.txt", "x"), self.put("other/a.md", "x")]
@@ -353,6 +463,10 @@ class List(TempCase):
         (self.config / "roles/x.md").symlink_to(self.base / "gone")
         (problem,) = self.problems()
         self.assertTrue(problem.startswith("- roles/x.md: not used: "), problem)
+
+    def test_folder_that_cannot_be_read_stops_list(self):
+        self.output("setup")
+        self.assert_stops_on_unreadable_folder("list")
 
     def test_unknown_field_is_reported_and_the_file_used(self):
         self.put("roles/x.md", ROLE.format(name="x").replace("never:", "whne: Always\nnever:"))

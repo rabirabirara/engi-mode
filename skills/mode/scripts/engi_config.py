@@ -63,11 +63,12 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
 
 def run_setup(config: Path, args: argparse.Namespace) -> int:
     new = _plugin_defaults()
+    _check_folders(config)
     seen = config / SEEN
     old = _contents(seen)
     seen.mkdir(parents=True, exist_ok=True)
     unchanged = 0
-    diffs = []
+    conflicts = []
     for name in sorted(new | old):
         path = config / name
         try:
@@ -103,14 +104,16 @@ def run_setup(config: Path, args: argparse.Namespace) -> int:
             print(f"edited     {name}: your version stays")
         else:
             print(f"conflict   {name}: your version stays, but the default changed too. See the changes below")
-            diffs.append(_diff(name, was, now))
+            conflicts.append(name)
+            continue  # seen only once its diff is out, so that a run that fails can't lose it
         if was != now:
             _write(seen / name, now)
 
     print(f"unchanged  {unchanged} files")
     print(f"Config: {config}")
-    for diff in diffs:
-        print(f"\n{diff}")
+    for name in conflicts:
+        print(f"\n{_diff(name, old[name], new[name])}", flush=True)
+        _write(seen / name, new[name])
     return OK
 
 
@@ -119,6 +122,23 @@ def _plugin_defaults() -> dict[str, bytes]:
     if "roles/manager.md" not in found:  # else every default would look as if it had been dropped
         raise ConfigError(f"the plugin's defaults are missing or incomplete: {DEFAULTS}. Nothing was changed")
     return found
+
+
+def _check_folders(config: Path) -> None:
+    """Stop if a folder is there but can't be read, else its files would look as if the user had deleted them."""
+    for root in (config, config / SEEN):
+        for folder in (root, *(root / kind for kind in FIELDS)):
+            try:
+                os.listdir(os.path.join(folder, "."))  # the "." also needs the right to open files in the folder
+            except FileNotFoundError:
+                if not folder.is_symlink():
+                    continue  # truly absent
+                reason = "a link that leads nowhere"
+            except OSError as error:
+                reason = error.strerror
+            else:
+                continue
+            raise ConfigError(f"can't be read as a folder: {folder} ({reason}). Nothing was changed")
 
 
 def _contents(folder: Path) -> dict[str, bytes]:
@@ -147,6 +167,8 @@ def run_list(config: Path, args: argparse.Namespace) -> int:
     for kind in args.kinds:
         if kind not in FIELDS:
             raise ConfigError(f"no such kind: {kind}. Use roles, playbooks or principles")
+    if not args.defaults:
+        _check_folders(config)
     state = _setup_state(config)
     if args.defaults:
         root = DEFAULTS
