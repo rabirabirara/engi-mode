@@ -102,6 +102,31 @@ python3 skills/mode/scripts/engi_config.py list
 
 [The config folder](skills/mode/references/config.md) explains every field, and what goes in a playbook or a principle.
 
+## Settings
+
+engi works without any settings. To keep its folders somewhere else, set these environment variables:
+
+| Variable | Folder for | Default |
+|---|---|---|
+| `ENGI_CONFIG_DIR` | Your roles, playbooks and principles | `~/.config/engi` |
+| `ENGI_WORKSPACES_DIR` | The notes of each task: briefs, status, decisions and reports | `~/.local/share/engi/workspaces` |
+| `ENGI_SCRATCH_DIR` | Temporary files: experiments, logs and build output | `~/.cache/engi/scratch` |
+
+For example, in `~/.bashrc`:
+
+```sh
+export ENGI_CONFIG_DIR="/path/to/engi-config"
+export ENGI_WORKSPACES_DIR="/path/to/engi-workspaces"
+export ENGI_SCRATCH_DIR="/path/to/engi-scratch"
+```
+
+Put these lines near the top, above any check that stops the file for non-interactive shells. Then open a new terminal and start a new session.
+
+- **Scratch can grow to many GB**, so put it on a drive with enough space. On WSL, the default is inside WSL's virtual disk, which is usually on the Windows C: drive. Don't put scratch inside the workspaces folder.
+- **Moving a folder:** the variable only tells engi where to look. Move the files you already have yourself.
+- **The config folder's parent must exist.** Setup stops if it can't reach it, for example because a drive isn't mounted.
+- **Two systems on one computer**, such as WSL and a dual-booted Linux, can share the config and workspaces. Set the variables on both, to the path that each system has for the same folder.
+
 ## More
 
 - [Design notes](docs/design-notes.md): how engi mode works, and why. "Configuration" there describes what is planned but not built.
