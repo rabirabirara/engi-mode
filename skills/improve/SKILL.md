@@ -25,7 +25,7 @@ Everything you read stays on this machine. Don't send it anywhere. Users may kee
 Use what you already know from this task and its workspace. Read no other sessions or tasks, and start no agents.
 
 1. Look for what went wrong and could happen again in another task: what the user corrected or had to ask for, issues that reviewers found, work that was done twice or thrown away.
-2. For each, find the rule that would have prevented it. Drop it if a role, playbook or principle, or the user's own instruction files, already has that rule, unless the rule was unclear. Then the lesson is to make it clearer.
+2. For each, find the rule that would have prevented it. Drop it if following a role, playbook or principle, or the user's own instruction files, would already have prevented it. Don't add detail to a rule only because it could say more. The exception is a rule that misled an agent: quote the words that did, and suggest clearer ones.
 3. Write at most three lessons to `lessons.md` in the workspace, strongest first. For each: what went wrong, the evidence (a path or a short quote), and where the rule belongs. If there are none, write `None.`, say so in one line of your reply, and suggest nothing. That is a good result, so don't look for something to fill it.
 
 ## Find patterns in past sessions

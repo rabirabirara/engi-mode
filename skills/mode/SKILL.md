@@ -113,7 +113,7 @@ A level that doesn't apply is `skip: <reason>`.
 
 **Just do it,** within your role and write scope: reading, local edits, scratch work, prototypes, tests, and workspace files. Managers may also spawn agents and commit on the change's own branch.
 
-**Always pause** before anything shared, visible to others or hard to undo: sending messages (except to a teammate, when your role card says that you do), merging, pushing by force, deleting what you didn't create, and writing to shared systems. Ask first. A drone asks its manager, and the question goes up to the user.
+**Always pause** before anything shared, visible to others or hard to undo: sending messages (except to a teammate, when your role card says that you do), merging, pushing by force, deleting what you didn't create (except the task's build folders, as the manager card says), and writing to shared systems. Ask first. A drone asks its manager, and the question goes up to the user.
 
 **Going to bed.** When the user says they are going to bed or stepping away, keep working without asking. Write each "always pause" action as a ready-to-run draft in `pending-approvals.md`, and go on with other work. Being away is not approval.
 
