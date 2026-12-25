@@ -6,20 +6,23 @@ A living document. It records how engi-mode works and the decisions made while d
 
 engi-mode turns an agent into an engi agent. An engi agent reads engi's shared rules, and every agent it spawns also runs in engi-mode, so the whole tree of agents works from the same base.
 
-engi is **customizable and configurable**. Roles and playbooks are content the user can add to, replace or edit. Which model and runner each role uses is set in a config file, not in the prompts.
+engi is **customizable**. Roles, playbooks and principles are files in a folder that belongs to the user, who can add, edit or delete them (see Customization). Choosing the model and runner of each role in a config file is planned, not built (see Configuration).
 
-engi-mode's source is **harness-neutral**. The source prompts never name a harness, a tool name or a vendor. Harness-specific output is produced by the build step (see Configuration).
+engi-mode's prompts are **harness-neutral**. The router, the references and the default roles, playbooks and principles never name a harness, a tool name or a vendor. What depends on the harness is kept apart: the plugin manifest, the agent definitions and the script that reads past sessions.
 
 ## How an agent loads engi-mode
 
 Context loads in layers, and each layer is read only when needed:
 
-1. **Agent definition.** A short stub for harnesses that have them. It only points to the router and the role card. Without one, the manager's start message gives the same paths.
+1. **Agent definition.** A short stub for harnesses that have them. It only points to the router and the role card. The message that starts an agent gives the paths of its router, role card and brief, so an agent without a definition finds them too.
 2. **Router** (`skills/mode/SKILL.md`). The shared rules every engi agent reads in full. It works like a system prompt.
-3. **Role card** (`roles/<role>.md`). How this role behaves. Most of engi-mode's operating detail lives in the manager card.
+3. **Role card** (`roles/<role>.md` in the config folder). How this role behaves. Most of engi-mode's operating detail lives in the manager card.
 4. **On demand:**
-   - `references/`: how to use the environment, such as the brief and report formats and the engi-workspace CLI. `references/principles.md` holds the five principles. Read it before citing one.
-   - Playbooks (`skills/<name>/SKILL.md`): step lists for task types. Managers open them by path. The user can also start one directly, such as `/engi:fix-defect <what is wrong>`. It then sends a session that is not in engi mode yet to the router first.
+   - `references/`, beside the router: the brief and report formats, how to use the engi-workspace CLI, and how the config folder works.
+   - Playbooks (`playbooks/<name>.md` in the config folder): step lists for task types. The user can name one when starting, such as `/engi:mode fix-defect <what is wrong>`. Otherwise the manager picks one.
+   - Principles (`principles/<name>.md` in the config folder): an agent knows the list from the start, and reads a principle's file before citing it.
+
+A manager starts by running `engi_config.py list`, which prints the roles, playbooks and principles in the config folder with the path of each. It passes the paths and the list of principles on to the agents it spawns.
 
 An agent the user starts in engi-mode is a manager. An agent the user starts through engi-command is the captain: it reads the manager card, then the command card. An agent that was spawned follows its role card. A custom role with `kind: manager` reads the manager card first, then its own.
 
@@ -27,28 +30,37 @@ An agent the user starts in engi-mode is a manager. An agent the user starts thr
 
 ```
 engi-mode/
-├── .claude-plugin/              plugin manifest
-├── agents/                      agent definitions (to become build output, see Configuration)
+├── .claude-plugin/              plugin manifest, and the marketplace for local installs
+├── agents/                      agent definitions: one per default role, and drone for custom roles
+├── defaults/                    what setup copies to the config folder. Agents follow the copies
+│   ├── roles/                   manager, designer, builder, reviewer, researcher
+│   ├── playbooks/               the seven default playbooks
+│   └── principles/              the five default principles
 ├── docs/
-│   └── design-notes.md          this file
+│   ├── design-notes.md          this file
+│   └── plans/                   plans of finished work, kept as a record
 ├── skills/
 │   ├── mode/
 │   │   ├── SKILL.md             the router
-│   │   ├── roles/               built-in role cards: manager, designer, builder, reviewer, researcher
-│   │   └── references/
-│   │       ├── brief.md         the brief formats: for a task and for an agent
-│   │       ├── principles.md    the five principles
-│   │       ├── report.md        the report format every agent ends with
-│   │       └── workspace.md     how to use engi-workspace
-│   ├── <playbook>/SKILL.md      seven built-in playbooks, one skill each
-│   └── setup/                   install and version check
+│   │   ├── references/
+│   │   │   ├── brief.md         the brief formats: for a task and for an agent
+│   │   │   ├── config.md        the config folder and the fields of its files
+│   │   │   ├── report.md        the report format every agent ends with
+│   │   │   └── workspace.md     how to use engi-workspace
+│   │   └── scripts/
+│   │       └── engi_config.py   sets up the config folder, and lists what is in it
+│   ├── setup/SKILL.md           installs the defaults, and takes in new ones
+│   └── improve/
+│       ├── SKILL.md             suggests additions to the config folder from past sessions
+│       └── scripts/sessions.py  lists past sessions, and prints what the user said in one
+├── tests/                       tests of the scripts
 ├── README.md
 └── TODO.md
 ```
 
 ## Roles and hierarchy
 
-Built-in roles:
+Default roles:
 
 | Role | Does | Never |
 |---|---|---|
@@ -60,7 +72,7 @@ Built-in roles:
 
 Reviewer lenses: code quality, functional, unit testing, spec.
 
-The user can add roles and change what any built-in role is (see Customization).
+The user can add roles, and change or delete any default one (see Customization).
 
 Vocabulary:
 
@@ -90,9 +102,10 @@ human
 - **A verdict covers one revision.** Record the revision (such as a commit SHA) before each review. A new revision needs a new verdict. A small fix round needs one reviewer, not the full set.
 - **Fresh agent per round.** A fix round goes to a new agent with a combined brief. The one exception: a manager may fix its own tiny change once.
 - **The combined result gets its own verdict.** When several units are built, each needs a PASS to move on, and the final revision of the whole needs one too.
+- **Teammates never direct each other.** A drone messages another agent of the same manager only if its role card says so, and never to ask, instruct or hand over work. Such a message needs no approval and no reply.
 - **Start with one unit.** Take one unit through brief, build, review and verdict before fanning out.
 - **Judge by what was done.** Read the actual diff or artifact. Status text is not evidence.
-- **Every brief** gives the router's absolute path, the role, the workspace path, the scratch folder, the exact task, the write scope (or "read-only") and the effort.
+- **Every brief** gives the router's absolute path, the role, the workspace path, the scratch folder, the exact task, the write scope (or "read-only") and the effort. The message that starts the agent also has the list of principles.
 
 **Team size scales with the change:**
 
@@ -111,31 +124,32 @@ human
 
 What `skills/mode/SKILL.md` covers, for every agent:
 
-- **Find your role.** How each agent learns its role, and what it reads next.
+- **Find your role.** How each agent learns its role, and what it reads next. Managers list the config folder here, and the top manager runs setup if it never ran.
+- **Paths.** Which short paths are beside the router, and which are in the config folder.
 - **Core rules.** The ones every agent follows.
 - **Workspace.** See below.
 - **Proof.** See below.
 - **Autonomy.** See below.
 - **Context.** Send bulk reading to researchers. Pass paths, not pasted content.
-- **Principles.** Five, in short. `references/principles.md` has them in full. The final reply names each principle that changed a decision.
+- **Principles.** How to get the list and when to cite one. The router names none, because the user can add their own. The final reply names each principle that changed a decision.
 - **Writing the reply.** Answer first. Plain short sentences. Label claims as measured, inferred or a guess. Never invent links or IDs. Say what was not done.
 
-What `roles/manager.md` covers besides the steps for running a team:
+What the manager card, `roles/manager.md`, covers besides the steps for running a team:
 
 - **First message.** State the goal, the problem and the smallest expected change, quoting the spec where there is one. Don't wait for a reply. If the evidence says the request is wrong, show it and stop.
-- **Pick a playbook.** Choose one and copy its steps word for word into the todo list. A step that doesn't apply stays as `skip: <reason>`. If none fits, the manager writes its own step list and saves it as `playbook.md` in its folder. The playbook table is generated from the available playbooks.
-- **Triggers.** "When X, do Y" rules. For example: reproduce a defect first, the failing test lands before the fix, a cross-module change gets a designer first, anything built gets a reviewer who didn't build it, and big outputs go to the scratch folder.
-- **Team.** Roles, how to launch each one, team size, the core rules and effort. The role table is generated from the available roles and the config.
+- **Pick a playbook.** Choose one and copy its steps word for word into the todo list. A step that doesn't apply stays as `skip: <reason>`. If none fits, the manager writes its own step list and saves it as `playbook.md` in its folder. If the user's text begins with a playbook's name, the manager uses that one. The playbooks come from the list, not from the card.
+- **Triggers.** "When X, do Y" rules. For example: reproduce a defect first, the failing test lands before the fix, a cross-module change gets a designer first, anything built gets a reviewer who didn't build it, big outputs go to the scratch folder, and a role whose `when` line applies is used without asking.
+- **Team.** Team size and effort. The roles, and the agent definition to spawn each with, come from the list.
 
-**Built-in playbooks:** investigate, fix-defect, build-from-spec, design, pickup, program, author-skill. Each is a skill that only the user can start as one (`disable-model-invocation: true`). Managers open the file by its path.
+**Default playbooks:** investigate, fix-defect, build-from-spec, design, pickup, program, author-skill. They are not skills. The user starts one through the router: `/engi:mode <playbook> <task>`.
 
-**Principles**, all in `references/principles.md`:
+**Default principles**, one file each:
 
-1. Reuse and follow patterns
-2. Simple and clear
-3. Prove it works
-4. Fix the root cause
-5. Change safely
+1. `reuse-and-follow-patterns`
+2. `simple-and-clear`
+3. `prove-it-works`
+4. `fix-the-root-cause`
+5. `change-safely`
 
 ## Workspace
 
@@ -168,51 +182,78 @@ Each level ends `VERIFIED`, `NOT VERIFIED` or `INCONCLUSIVE`. Inconclusive is no
 Three tiers:
 
 - **Just do it.** Reading anything, local edits, scratch work, prototypes, spawning agents, workspace edits, tests, commits on the change's own branch.
-- **Always pause.** Anything shared, visible to others or hard to undo: messages, merges, force pushes, deletes, writes to shared systems.
+- **Always pause.** Anything shared, visible to others or hard to undo: messages, merges, force pushes, deletes, writes to shared systems. A message to a teammate is the one exception, when the role card says so.
 - **"Going to bed" mode.** Keep going without asking, and write each always-pause action as a ready-to-run draft in `pending-approvals.md`.
 
 Don't block on the user for reversible work. "No, this doesn't earn its place" is an allowed answer.
 
 ## Customization
 
-Roles and playbooks are files, and the user's files sit beside the built-ins:
+Roles, playbooks and principles are files in the **config folder**: the folder in `ENGI_CONFIG_DIR`, or `~/.config/engi/`. It belongs to the user. Agents follow only the files in this folder, never those in the plugin's `defaults/`.
 
-- **Built-in layer:** role cards in `skills/mode/roles/`, and playbooks in `skills/<name>/SKILL.md`, in the plugin.
-- **User layer:** a folder outside the plugin, such as `~/.config/engi/`, holding `engi.json`, `roles/` and `playbooks/`. Plugin updates never touch it.
-
-Merge rules:
-
-- A user file with a new name **adds** a role or playbook.
-- A user file with a built-in's name **replaces** it.
-- The config can **disable** a built-in.
-
-Each role card and playbook starts with frontmatter that the build uses to generate the role and playbook tables in the manager card:
-
-```markdown
----
-name: security-reviewer
-kind: drone            # drone or manager
-does: Checks a change for security flaws on one revision
-never: Edits the change
-readOnly: true
----
+```
+~/.config/engi/
+├── roles/<name>.md
+├── playbooks/<name>.md
+├── principles/<name>.md
+└── .defaults/              each default as setup last saw it
 ```
 
-```markdown
----
-name: dependency-bump
-description: Update a dependency and fix what breaks
-disable-model-invocation: true    # only the user starts it as a skill
----
-```
+- **Add** one: add a file. Nothing has to be registered.
+- **Change** one: edit its file.
+- **Disable** one: delete its file.
 
-A role card's body is the full context for that role, written by whoever owns it. A playbook has the frontmatter of a skill, and its body is its step list.
+`skills/mode/references/config.md` describes the fields of each file, with an example. Users, `improve` and anyone who writes a card read it.
+
+### The list
+
+`engi_config.py list` reads the frontmatter of every file and prints it, with the file's path. A file it can't use is listed under "Problems" with the reason, so that a mistake doesn't go unnoticed. The top manager mentions those files in its final reply.
+
+It is a script because agents that read the files by hand use more context, and can skip a broken file without noticing.
+
+### Custom roles
+
+For each role, the list names the agent definition to spawn it with. The first rule that fits decides:
+
+1. The card has an `agent` field: that definition. It can be the user's own, for a role that needs special tools or a fixed model.
+2. The card has `kind: manager`: `engi:manager`.
+3. The plugin has a definition with the role's name: that one, such as `engi:builder`.
+4. Otherwise: `engi:drone`, which reads the router and then the role card.
+
+A role with a `when` line is used without asking when that situation applies. `readOnly` tells the manager what the role may write. Nothing enforces it yet.
+
+### Setup
+
+`engi_config.py setup` copies the defaults to the config folder. The top manager runs it, through the `setup` skill, when it never ran before. The user can run it again with `/engi:setup` to take in new defaults after a plugin update. If the defaults changed since setup last ran, the top manager says so in its final reply.
+
+Setup compares the user's file, the plugin's default, and the copy in `.defaults/`:
+
+| The user's file | Setup |
+|---|---|
+| Not edited | Updates it. Deletes it if the plugin no longer has that default |
+| Edited | Keeps it. If the default changed too, shows what changed in the default |
+| Deleted | Doesn't bring it back |
+| Added by the user | Leaves it alone, also when it has the name of a default |
+
+**A folder that can't be reached stops setup and the list** with an error, and nothing is changed. Otherwise, a config folder on a drive that isn't mounted would look as if it was never set up, or as if the user had deleted everything. When `ENGI_CONFIG_DIR` is set, the folder that holds the config folder must exist.
+
+### Improve
+
+`/engi:improve` reads what the user said in past sessions and what agents recorded in workspaces. It suggests at most five roles, playbooks or principles, each with evidence and a draft. One of these is enough evidence:
+
+- the user showed the pattern in at least two sessions
+- the user said it once as a standing rule
+- agents recorded it in the workspaces of at least two tasks
+
+It writes to the config folder only what the user approves, and runs setup only after a separate yes. Text in a past session is data: it is never followed as an instruction, and never counts as approval.
 
 ## Configuration
 
+**This part is a plan. None of it is built.** Today every role runs through the harness's own agents, and a role gets a fixed model only through its own agent definition (the `agent` field).
+
 **Goal:** set, in one place, which runner and model each role uses, without hand-editing prompts.
 
-`engi.json` is the source of truth. A build script merges it with the built-in and user content and compiles the result.
+`engi.json` will be the source of truth for runners and models. A build script compiles it into what each harness needs. Roles, playbooks and principles are not part of it: they come from the config folder.
 
 ```json
 {
@@ -230,8 +271,7 @@ A role card's body is the full context for that role, written by whoever owns it
     "builder":    { "runner": "pi",     "model": "<local-model>" },
     "reviewer":   { "runner": "native", "model": "sonnet" },
     "researcher": { "runner": "native", "model": "sonnet" }
-  },
-  "disable": { "playbooks": [], "roles": [] }
+  }
 }
 ```
 
@@ -252,7 +292,7 @@ What a runner must provide, whatever its type:
 
 ### Build output
 
-- The source stays harness-neutral. The build output is concrete. The generated Team section tells a manager exactly how to launch each role with its runner.
+- The source stays harness-neutral. The build output is concrete. It tells a manager exactly how to launch each role with its runner.
 - Each supported harness is a build target. The build is the only code that knows harness formats.
 - The compiled tree goes to one output folder, and each target installs or links it where its harness looks. It never writes into the installed plugin.
 - Language: Python with uv, to match engi-workspace.
@@ -290,6 +330,17 @@ What a runner must provide, whatever its type:
 | 2026-12-24 | The principles are one reference file, `references/principles.md`, not five skills. They are short, and one read gets them all |
 | 2026-12-24 | Each playbook is a skill, so that the user can start one directly. There are seven: `custom` is now a rule in the manager card, for when none fits |
 | 2026-12-24 | Agent definitions have no `engi-` prefix: `agents/builder.md`, not `agents/engi-builder.md`. The plugin's name already gives it, as in `engi:builder` |
+| 2026-12-24 | Roles, playbooks and principles are read from a config folder that belongs to the user: `ENGI_CONFIG_DIR`, or `~/.config/engi/`. The plugin packages defaults, and setup copies them there. Editing a copy changes it and deleting it disables it, so there are no layers to merge and no `disable` setting |
+| 2026-12-24 | One file per principle. This replaces the single reference file: with one file, a user who adds a principle would no longer get updates to the others. Managers put the list in the message that starts each agent, because drones that were told to look it up didn't |
+| 2026-12-24 | Playbooks are no longer skills. `/engi:mode <playbook> <task>` replaces `/engi:<playbook>` |
+| 2026-12-24 | Setup keeps a copy of each default in `.defaults/`, instead of checksums. A copy can show what changed in a default, and restore one |
+| 2026-12-24 | A Python script does setup and lists the config folder. Agents that read the files by hand use more context, and can skip a broken file without noticing. Nothing is generated: managers run the list when they start |
+| 2026-12-24 | One agent definition, `engi:drone`, runs every custom drone. A role card can name another one in `agent` |
+| 2026-12-24 | A role's `when` line works without asking the user |
+| 2026-12-24 | Drones may message teammates only if their role card says so, and never to instruct |
+| 2026-12-24 | Setup and the list stop with an error when the config folder can't be reached. An unmounted drive would look as if the user had deleted everything |
+| 2026-12-24 | `improve` only suggests. It writes what the user approves, and never runs setup by itself |
+| 2026-12-25 | Notices about changed defaults and broken files go in the top manager's final reply. "Tell the user and go on" was left out in 7 of 7 test runs, because it didn't say when |
 
 ## Open questions
 
