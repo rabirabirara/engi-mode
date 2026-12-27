@@ -46,7 +46,7 @@ Add `--help` to a command for all its options.
 
 ### Creating an agent
 
-- Name it by role and number, such as `builder-1`. A fresh agent gets the next number. Never reuse a folder.
+- Name it by role and number, such as `builder-1`. A fresh agent gets the next number and a folder of its own. An agent that is resumed keeps its folder.
 - Options fill in the brief: `--scope`, `--effort`, `--revision`, `--compare`, and `--router` with the absolute path of the router.
 - For a custom role that runs its own team, add `--manager`.
 

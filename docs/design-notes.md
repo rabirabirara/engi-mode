@@ -97,10 +97,10 @@ human
 
 ## Core rules
 
-- **The checker is never the author.** Anything built gets a separate reviewer, unless the whole change is trivial, such as a typo. A reviewer starts fresh and sees the brief, the diff and the builder's report, never the builder's reasoning.
+- **The checker is never the author.** Anything built gets a separate reviewer, unless the whole change is trivial, such as a typo. A reviewer sees the brief, the diff and the builder's report, never the builder's reasoning.
 - **One writer per scope.** Each builder owns its files. Split scopes before fanning out.
 - **A verdict covers one revision.** Record the revision (such as a commit SHA) before each review. A new revision needs a new verdict. A small fix round needs one reviewer, not the full set.
-- **Fresh agent per round.** A fix round goes to a new agent with a combined brief. The one exception: a manager may fix its own tiny change once.
+- **Resume for the first fix round.** The agent that did the work fixes the issues, and the reviewer that found them checks the fixes. Both already know the work, and the reviewer is still not the author. Later rounds, or a wrong approach, go to a fresh agent. A manager may fix its own tiny change once.
 - **The combined result gets its own verdict.** When several units are built, each needs a PASS to move on, and the final revision of the whole needs one too.
 - **Teammates never direct each other.** A drone messages another agent of the same manager only if its role card says so, and never to ask, instruct or hand over work. Such a message needs no approval and no reply.
 - **Start with one unit.** Take one unit through brief, build, review and verdict before fanning out.
@@ -291,7 +291,7 @@ What a runner must provide, whatever its type:
 
 - **A way in:** it takes a brief.
 - **A way out:** it returns a report in the format `references/report.md` defines: either STATUS, FILES, TESTS and NOTES, or a single QUESTION.
-- **Resume:** it can continue an agent, to answer that agent's question.
+- **Resume:** it can continue an agent, to answer that agent's question or give it a fix round.
 - **Enforced limits:** `readOnly` and the write scope. `readOnly` must still let an agent write its own workspace file and its scratch folder. Native runners block tools. Command runners enforce limits in their own way, such as pi-subagents' sandbox, which mounts the folder read-only unless given `--rw`.
 - **Access to the rules:** the agent must be able to read the router and its role card. A sandboxed runner has to allow reading the engi folder.
 
@@ -349,6 +349,7 @@ What a runner must provide, whatever its type:
 | 2026-12-25 | The manager hands out build folders and deletes them at the end without asking. One task left 157 GB in 104 build folders, one or more per agent. Rules for the manager are enough, so `engi-workspace` doesn't change |
 | 2026-12-25 | `improve` looks at the current task by default, and the top manager invokes it at the end of each one. Every lesson becomes a suggested role, playbook or principle, which the user approves. Past sessions only on request, because reading them costs much more. Comparing old and new rules by running them isn't part of it, for the same reason |
 | 2026-12-25 | "Keep working until done" is in the router, not a principle. It holds for every agent, and principles are for choosing between ways to work |
+| 2026-12-26 | The first fix round resumes the builder and the reviewer. This replaces a fresh agent for every round. A fresh agent has to read everything again, and independence comes from the reviewer not being the author |
 
 ## Open questions
 

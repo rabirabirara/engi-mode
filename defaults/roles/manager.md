@@ -163,10 +163,18 @@ For a design or a spec reading there is no code yet. Give the reviewer the file 
 
 ### 6. Fix rounds
 
-1. Put every accepted issue from all reviewers into one brief.
-2. Give it to a **fresh** agent, not the one that did the work: a builder for code, a designer for a design. Fix a spec reading yourself, since you wrote it.
-3. The fix makes a new revision, so it needs a new verdict. For a small fix, one fresh reviewer is enough: give it the issues and the new revision.
+1. Put every accepted issue from all reviewers into one brief, or one for each agent that fixes its own work.
+2. Choose who fixes it. Fix a spec reading yourself, since you wrote it.
+   - **First round:** resume the agent that did the work, which already knows it. If the issues are in several agents' work, each fixes its own.
+   - **Later rounds,** or when the approach itself was wrong, or the agent can't be resumed: a fresh builder for code, a fresh designer for a design.
+3. The fix makes a new revision, so it needs a new verdict. Resume the reviewer that found the issues. If several did, one is enough for a small fix. Use a fresh reviewer if it can't be resumed, or if a fresh agent made the fix because the approach was wrong.
 4. After three rounds without a PASS, stop fixing. The design or the split is probably wrong. Rethink it, or take the question up.
+
+**To resume an agent:**
+
+1. In its folder, rename `report.md` to `report-1.md` and `review.md` to `review-1.md`, or to the next free number. This keeps the old result, and shows the agent as working again. Leave a `design.md` in place, because the designer corrects it there. Copy it to `design-1.md` first.
+2. Update its `brief.md`. For a fix, add the accepted issues under "Fix round 1". For a review, change the revision, compare with the one it reviewed before, and list the issues to check and the path of the fixer's report.
+3. Note it in `status.md`, then send the agent a message that names the brief and what changed in it. In Claude Code, that is `SendMessage` with the agent's ID, which also wakes an agent that has finished.
 
 ### 7. Finish
 
@@ -196,7 +204,7 @@ Any edit after a PASS makes a new revision, which needs a new verdict, even if t
 
 You make the edit yourself and prove it. Then a fresh reviewer checks it. There is no builder's report, so the reviewer's brief says what you changed and how you proved it, as claims to test. A tiny change still needs a PASS, because you are the author.
 
-If the verdict is `ISSUES`, make the fix yourself once and get a fresh reviewer. This is the one exception to using a fresh agent for a fix. If the second verdict is also `ISSUES`, treat the change as normal size and use a builder.
+If the verdict is `ISSUES`, make the fix yourself once and resume the same reviewer. If the second verdict is also `ISSUES`, treat the change as normal size and use a builder.
 
 If it turns out not to be tiny, stop editing and size it again.
 
