@@ -1,3 +1,4 @@
+import hashlib
 import os
 import shutil
 import subprocess
@@ -140,6 +141,15 @@ class Setup(TempCase):
         self.setup_reports(f"edited     {self.NAME}: your version stays", unchanged=16)
         self.assertEqual(state(self.config), before)
 
+    def resolve(self, name, *choice, version=None):
+        path = self.defaults / name
+        version = version or (hashlib.sha256(path.read_bytes()).hexdigest()[:12] if path.exists() else "none")
+        return self.run_script("resolve", name, "--version", version, *choice)
+
+    def assert_resolves(self, *choice, says):
+        result = self.resolve(self.NAME, *choice)
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (0, f"{says}  {self.NAME}\n", ""))
+
     def make_conflict(self):
         self.change_default(ROLE.format(name="builder") + "old line\n")
         self.output("setup")
@@ -149,6 +159,7 @@ class Setup(TempCase):
     def test_conflict_is_shown_until_it_is_resolved(self):
         self.make_conflict()
         before = state(self.config)
+        version = hashlib.sha256(self.default.read_bytes()).hexdigest()[:12]
         for _ in range(2):
             diffs = self.setup_reports(
                 f"conflict   {self.NAME}: you edited it, and the default changed too. "
@@ -156,7 +167,7 @@ class Setup(TempCase):
                 unchanged=16,
             )
             self.assertTrue(diffs.startswith(
-                f"Old default: {self.copy}\nNew default: {self.default}\nYour version: {self.mine}\n"
+                f"Old default: {self.copy}\nNew default: {self.default} (version {version})\nYour version: {self.mine}\n"
                 f"--- old default {self.NAME}\n+++ new default {self.NAME}\n"
             ), diffs)
             self.assertTrue(diffs.endswith("-old line\n+new line\n"), diffs)
@@ -172,17 +183,17 @@ class Setup(TempCase):
     def test_resolve_with_a_merged_file(self):
         self.make_conflict()
         merged = self.put("draft/builder.md", ROLE.format(name="builder") + "mine\nnew line\n", self.base)
-        self.assertEqual(self.output("resolve", self.NAME, "--merged", str(merged)), f"merged  {self.NAME}\n")
+        self.assert_resolves("--merged", str(merged), says="merged")
         self.assert_resolved("mine\nnew line\n")
 
     def test_resolve_by_keeping(self):
         self.make_conflict()
-        self.assertEqual(self.output("resolve", self.NAME, "--keep"), f"kept  {self.NAME}\n")
+        self.assert_resolves("--keep", says="kept")
         self.assert_resolved("mine\n")
 
     def test_later_change_after_keeping_is_a_new_conflict(self):
         self.make_conflict()
-        self.output("resolve", self.NAME, "--keep")
+        self.assert_resolves("--keep", says="kept")
         self.change_default(ROLE.format(name="builder") + "newer line\n")
         self.assertIn("\n-new line\n+newer line\n", self.output("setup"))
 
@@ -192,21 +203,31 @@ class Setup(TempCase):
         for name, text in (("builder.md", "no frontmatter\n"), ("other.md", ROLE.format(name="builder"))):
             with self.subTest(name=name):
                 merged = self.put(f"draft/{name}", text, self.base)
-                self.assert_error(self.run_script("resolve", self.NAME, "--merged", str(merged)), "Nothing was changed")
-        missing = self.run_script("resolve", self.NAME, "--merged", str(self.base / "missing.md"))
-        self.assert_error(missing, "Nothing was changed")
+                self.assert_error(self.resolve(self.NAME, "--merged", str(merged)), "Nothing was changed")
+        for path in (str(self.base / "missing.md"), ""):
+            self.assert_error(self.resolve(self.NAME, "--merged", path), "Nothing was changed")
         self.assertEqual(state(self.config), before)
+
+    def test_resolve_refuses_a_default_that_setup_did_not_show(self):
+        self.make_conflict()
+        shown = hashlib.sha256(self.default.read_bytes()).hexdigest()[:12]
+        self.change_default(ROLE.format(name="builder") + "newer line\n")
+        before = state(self.config)
+        self.assert_error(self.resolve(self.NAME, "--keep", version=shown), "Run setup again")
+        self.assertEqual(state(self.config), before)
+        self.assertIn("\n-old line\n+newer line\n", self.output("setup"))
 
     def test_resolve_needs_a_conflict_and_a_choice(self):
         self.output("setup")
-        self.assert_error(self.run_script("resolve", self.NAME, "--keep"), "no conflict")
-        self.assert_error(self.run_script("resolve", "roles/none.md", "--keep"), "no conflict")
+        self.assert_error(self.resolve(self.NAME, "--keep"), "no conflict")
+        self.assert_error(self.resolve("roles/none.md", "--keep"), "no conflict")
         self.mine.write_text("mine\n")
-        self.assert_error(self.run_script("resolve", self.NAME, "--keep"), "no conflict")
+        self.assert_error(self.resolve(self.NAME, "--keep"), "no conflict")
         self.make_conflict()
-        self.assert_error(self.run_script("resolve", self.NAME), "required")
+        self.assert_error(self.resolve(self.NAME), "required")
+        self.assert_error(self.run_script("resolve", self.NAME, "--keep"), "--version")
         self.mine.unlink()
-        self.assert_error(self.run_script("resolve", self.NAME, "--keep"), "no conflict")
+        self.assert_error(self.resolve(self.NAME, "--keep"), "no conflict")
 
     def test_own_file_with_the_name_of_a_default_stays(self):
         self.put(self.NAME, "mine\n")

@@ -2,6 +2,7 @@
 
 import argparse
 import difflib
+import hashlib
 import os
 import re
 import sys
@@ -53,6 +54,7 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
 
     resolve = commands.add_parser("resolve", help="settle a conflict that setup reported")
     resolve.add_argument("name", help="the file, such as roles/manager.md")
+    resolve.add_argument("--version", required=True, help="the version of the new default, as setup printed it")
     choice = resolve.add_mutually_exclusive_group(required=True)
     choice.add_argument("--merged", metavar="path", help="put this merged file in place of the user's version")
     choice.add_argument("--keep", action="store_true", help="keep the user's version as it is")
@@ -120,7 +122,9 @@ def run_setup(config: Path, args: argparse.Namespace) -> int:
     print(f"unchanged  {unchanged} files")
     print(f"Config: {config}")
     for name in conflicts:
-        print(f"\nOld default: {seen / name}\nNew default: {DEFAULTS / name}\nYour version: {config / name}")
+        print(f"\nOld default: {seen / name}")
+        print(f"New default: {DEFAULTS / name} (version {_version(new[name])})")
+        print(f"Your version: {config / name}")
         print(_diff(name, old[name], new[name]))
     return OK
 
@@ -133,14 +137,16 @@ def run_resolve(config: Path, args: argparse.Namespace) -> int:
     mine = _contents(config).get(name)
     if None in (was, now, mine) or was == now or mine in (was, now):
         raise ConfigError(f"no conflict to resolve in {name}. Run setup to see what there is")
-    if args.merged:
+    if args.version != _version(now):
+        raise ConfigError(f"the default of {name} isn't version {args.version}. Run setup again. Nothing was changed")
+    if not args.keep:
         merged = Path(args.merged)
         fields, faults = _check(merged, name.split("/")[0])
         if fields is None:
             raise ConfigError(f"{merged}: {'; '.join(faults)}. Nothing was changed")
         _write(path, merged.read_bytes())
     _write(config / SEEN / name, now)
-    print(f"{'merged' if args.merged else 'kept'}  {name}")
+    print(f"{'kept' if args.keep else 'merged'}  {name}")
     return OK
 
 
@@ -193,6 +199,10 @@ def _write(path: Path, content: bytes) -> None:
     temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     temporary.write_bytes(content)
     temporary.replace(path)
+
+
+def _version(content: bytes) -> str:
+    return hashlib.sha256(content).hexdigest()[:12]
 
 
 def _diff(name: str, was: bytes, now: bytes) -> str:

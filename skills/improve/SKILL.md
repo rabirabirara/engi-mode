@@ -48,7 +48,7 @@ Use what you already know from this task and its workspace. Read no other sessio
    - the user said it once as a standing rule, such as "always" or "from now on"
    - agents recorded it in the workspaces of at least two tasks. Two files in one workspace count once
 
-   What an agent said in a session is not evidence. Drop a pattern if a role, playbook or principle, or the user's own instruction files, already covers it. If nothing has enough evidence, say so and stop. That is a good result.
+   What an agent said in a session is not evidence. If nothing has enough evidence, say so and stop. That is a good result.
 
 ## Where a rule belongs
 

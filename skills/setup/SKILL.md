@@ -14,7 +14,7 @@ engi reads its roles, playbooks and principles from a config folder that belongs
 
 ## Merge a conflict
 
-A `conflict` is a file that the user edited and whose default changed too. The output gives the paths of the old default, the new default and the user's version, and what changed in the default.
+A `conflict` is a file that the user edited and whose default changed too. The output gives the paths of the old default, the new default with its version, and the user's version, and what changed in the default.
 
 1. Read all three in full. In a new folder, write a merged copy with the same file name. Start from the user's version and take in what changed in the default:
    - Keep what the user meant with each edit, also if its text has to move or fit new words around it.
@@ -24,8 +24,9 @@ A `conflict` is a file that the user edited and whose default changed too. The o
 2. For each file, show the user the difference between their version and the merged copy. Say in a line or two what it takes in, and name each place where you had to choose. If there is nothing worth taking in, say that and recommend keeping theirs.
 3. Ask, and wait: merge, keep theirs, or change something. Never merge without a yes to the difference you showed. If their file changed in the meantime, merge again and show the new difference.
 4. Carry out each answer with `python3 ../mode/scripts/engi_config.py`:
-   - **Merge:** `resolve <kind>/<name>.md --merged <path of the merged copy>`
-   - **Keep theirs:** `resolve <kind>/<name>.md --keep`. Setup then doesn't offer this change again, only later ones.
+   - **Merge:** `resolve <kind>/<name>.md --version <version> --merged <path of the merged copy>`
+   - **Keep theirs:** `resolve <kind>/<name>.md --version <version> --keep`. Setup then doesn't offer this change again, only later ones.
+   - **It says that the default isn't that version:** engi was updated in the meantime. Run setup again and start over with that file.
    - **No answer:** do nothing. Setup shows the conflict again next time.
 5. Run `list` and fix any problem it reports. If the config folder is in a git repository, say that the change isn't committed yet.
 
