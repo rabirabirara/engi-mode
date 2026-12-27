@@ -114,7 +114,7 @@ When a sub-manager follows a playbook:
 
 1. Create the agent: `engi-workspace agent <address> <name> --role <role>`. If the role has `kind: manager`, add `--manager`, or it can't create agents of its own. The address is the ID of the workspace, or your own address if you are a sub-manager. That is every name from the top down to you, such as `k3f9/api-team` or `k3f9/api-team/tests-team`. This makes the agent's folder, its scratch folder and a `brief.md` with the paths filled in.
 2. Fill in the rest of that brief, as `references/brief.md` describes. Then run `engi-workspace check <address>/<name>`, which finds blanks you left. It can't tell that something is missing altogether: a reviewer always needs its lens, a revision and one to compare with.
-3. Update `status.md`: this agent's name, what it works on, and what you will do with its report. If your session ends while the agent works, the next manager needs this to continue.
+3. Update `status.md`: this agent's name, the ID your harness gave it once it is spawned, what it works on, and what you will do with its report. If your session ends while the agent works, the next manager needs this to continue.
 4. Spawn the agent with the definition that the list gives as `agent`, or as a general agent if your harness doesn't have it. The message needs three absolute paths: the router, its role card and its brief. Also copy in the whole `principles` part of the list, so that the agent knows the current ones.
    Read the card of a role you haven't used before you write its brief. If the role messages teammates, spawn it after them, and add a "Teammates" section to its brief, as `references/brief.md` describes.
 5. **Start with one unit.** Take it through build, review and verdict before you start the others. What you learn there improves every later brief.
@@ -163,18 +163,21 @@ For a design or a spec reading there is no code yet. Give the reviewer the file 
 
 ### 6. Fix rounds
 
+A round starts when a review gives `ISSUES`. Count the rounds of each unit separately. When units are joined, the whole counts from one again.
+
 1. Put every accepted issue from all reviewers into one brief, or one for each agent that fixes its own work.
 2. Choose who fixes it. Fix a spec reading yourself, since you wrote it.
    - **First round:** resume the agent that did the work, which already knows it. If the issues are in several agents' work, each fixes its own.
    - **Later rounds,** or when the approach itself was wrong, or the agent can't be resumed: a fresh builder for code, a fresh designer for a design.
-3. The fix makes a new revision, so it needs a new verdict. Resume the reviewer that found the issues. If several did, one is enough for a small fix. Use a fresh reviewer if it can't be resumed, or if a fresh agent made the fix because the approach was wrong.
+3. The fix makes a new revision, so it needs a new verdict. Resume the reviewer that found the issues. If several did, one is enough for a small fix. Use a fresh reviewer if it can't be resumed, or if a fresh agent made the fix because the approach was wrong. This also holds for the review of the whole: a fresh reviewer starts it, and is resumed to check the fixes.
 4. After three rounds without a PASS, stop fixing. The design or the split is probably wrong. Rethink it, or take the question up.
 
 **To resume an agent:**
 
 1. In its folder, rename `report.md` to `report-1.md` and `review.md` to `review-1.md`, or to the next free number. This keeps the old result, and shows the agent as working again. Leave a `design.md` in place, because the designer corrects it there. Copy it to `design-1.md` first.
-2. Update its `brief.md`. For a fix, add the accepted issues under "Fix round 1". For a review, change the revision, compare with the one it reviewed before, and list the issues to check and the path of the fixer's report.
+2. Update its `brief.md`. For a fix, add the accepted issues under "Fix round 1". For a review, change the revision, compare with the one it reviewed before, and list the issues to check and the path of the fixer's report. If you rejected some of its issues, list those too, with the evidence from both sides, as claims to test.
 3. Note it in `status.md`, then send the agent a message that names the brief and what changed in it. In Claude Code, that is `SendMessage` with the agent's ID, which also wakes an agent that has finished.
+4. If the agent can't be resumed, rename the files back, so that it doesn't show as working. Then use a fresh one.
 
 ### 7. Finish
 

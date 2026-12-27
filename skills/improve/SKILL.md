@@ -36,7 +36,7 @@ Use what you already know from this task and its workspace. Read no other sessio
    - `lessons.md`: what a manager learned from the task. Read these first
    - `decisions.tsv`
    - `playbook.md`: a manager wrote one because no playbook fitted. Most workspaces have none
-   - `agents/<agent>/review.md`: the issues that a reviewer found
+   - `agents/<agent>/review.md`, and `review-1.md` and so on from earlier rounds: the issues that a reviewer found
 4. Collect patterns:
    - the user corrects the same thing again, or reviews find the same issue again: a principle
    - the user asks for the same series of steps again, or managers wrote a similar `playbook.md` again: a playbook

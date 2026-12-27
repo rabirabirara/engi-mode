@@ -78,7 +78,7 @@ Every task has one workspace: a folder where the state of the work lives, so tha
 | `lessons.md` | What the task taught, for `improve` | The top manager |
 | `pending-approvals.md` | Actions ready to run once the user approves | The top manager |
 
-- **Read anything, write only your own folder.** A manager also makes its agents' folders and writes their briefs.
+- **Read anything, write only your own folder.** A manager also makes its agents' folders, writes their briefs, and renames old results there before it resumes an agent.
 - A write scope of "read-only" means that you write nothing except your own folder and your scratch folder.
 - If a write to your own folder is refused, put the content in your report and say so. Your manager saves it.
 - Raw data, logs and experiments go in the scratch folder, never in the workspace. Your brief names yours. The top manager uses the folder `<workspace folder name>/` in `ENGI_SCRATCH_DIR`, or in `~/.cache/engi/scratch/` if that isn't set.
