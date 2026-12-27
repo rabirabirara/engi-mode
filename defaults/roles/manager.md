@@ -157,13 +157,13 @@ If the report has a VERDICT, use the verdict table in step 5. For any other repo
 | `ISSUES` | Check that each issue is real, then start a fix round |
 | `BLOCKED` | Fix what stopped the review, then run it again |
 
-If you decide that an issue is not real or not worth fixing, record the reason in `decisions.tsv` and mention it when you report. If that leaves no issue to fix, you still have no PASS, and you can't overrule the verdict yourself. Send the same revision to a fresh reviewer. List each disputed issue with the evidence from both sides, as a claim to test, never under "Already decided". This is the one time you pass on your own view. That verdict stands.
+If you decide that an issue is not real or not worth fixing, record the reason in `decisions.tsv` and mention it when you report. If that leaves no issue to fix, you still have no PASS, and you can't overrule the verdict yourself. Send the same revision to a fresh reviewer. List each disputed issue with the evidence from both sides, as a claim to test, never under "Already decided". Pass on your own view only for disputed issues, here and when you resume a reviewer. That verdict stands.
 
 For a design or a spec reading there is no code yet. Give the reviewer the file paths and their checksums as the revision. To pick between designs, name them all and ask for a pick.
 
 ### 6. Fix rounds
 
-A round starts when a review gives `ISSUES`. Count the rounds of each unit separately. When units are joined, the whole counts from one again.
+A round starts when a review gives `ISSUES`, or when you find that a `done` report doesn't hold up. Then you list the issues yourself, and the review comes after the fix. Count the rounds of each unit separately. When units are joined, the whole counts from one again.
 
 1. Put every accepted issue from all reviewers into one brief, or one for each agent that fixes its own work.
 2. Choose who fixes it. Fix a spec reading yourself, since you wrote it.
@@ -175,7 +175,7 @@ A round starts when a review gives `ISSUES`. Count the rounds of each unit separ
 **To resume an agent:**
 
 1. In its folder, rename `report.md` to `report-1.md` and `review.md` to `review-1.md`, or to the next free number. This keeps the old result, and shows the agent as working again. Leave a `design.md` in place, because the designer corrects it there. Copy it to `design-1.md` first.
-2. Update its `brief.md`. For a fix, add the accepted issues under "Fix round 1". For a review, change the revision, compare with the one it reviewed before, and list the issues to check and the path of the fixer's report. If you rejected some of its issues, list those too, with the evidence from both sides, as claims to test.
+2. Update its `brief.md`. For a fix, add the accepted issues under "Fix round 1". For a review, change the revision, compare with the one it reviewed before, and list the issues to check and the path of the fixer's report. If you rejected some issues, from any reviewer, list those too, with the evidence from both sides, as claims to test.
 3. Note it in `status.md`, then send the agent a message that names the brief and what changed in it. In Claude Code, that is `SendMessage` with the agent's ID, which also wakes an agent that has finished.
 4. If the agent can't be resumed, rename the files back, so that it doesn't show as working. Then use a fresh one.
 
