@@ -51,6 +51,13 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     setup = commands.add_parser("setup", help="install and update the defaults")
     setup.set_defaults(run=run_setup)
 
+    resolve = commands.add_parser("resolve", help="settle a conflict that setup reported")
+    resolve.add_argument("name", help="the file, such as roles/manager.md")
+    choice = resolve.add_mutually_exclusive_group(required=True)
+    choice.add_argument("--merged", metavar="path", help="put this merged file in place of the user's version")
+    choice.add_argument("--keep", action="store_true", help="keep the user's version as it is")
+    resolve.set_defaults(run=run_resolve)
+
     show = commands.add_parser("list", help="list roles, playbooks and principles, and any problem")
     show.add_argument("kinds", nargs="*", metavar="kind", help="roles, playbooks or principles (default: all)")
     show.add_argument("--defaults", action="store_true", help="list the plugin's defaults, not the config folder")
@@ -104,17 +111,36 @@ def run_setup(config: Path, args: argparse.Namespace) -> int:
         elif was == now:
             print(f"edited     {name}: your version stays")
         else:
-            print(f"conflict   {name}: your version stays, but the default changed too. See the changes below")
+            print(f"conflict   {name}: you edited it, and the default changed too. Your version stays until this is resolved")
             conflicts.append(name)
-            continue  # seen only once its diff is out, so that a run that fails can't lose it
+            continue  # seen only once it is resolved, so that the old default is still there to merge with
         if was != now:
             _write(seen / name, now)
 
     print(f"unchanged  {unchanged} files")
     print(f"Config: {config}")
     for name in conflicts:
-        print(f"\n{_diff(name, old[name], new[name])}", flush=True)
-        _write(seen / name, new[name])
+        print(f"\nOld default: {seen / name}\nNew default: {DEFAULTS / name}\nYour version: {config / name}")
+        print(_diff(name, old[name], new[name]))
+    return OK
+
+
+def run_resolve(config: Path, args: argparse.Namespace) -> int:
+    new = _plugin_defaults()
+    _check_folders(config)
+    name, path = args.name, config / args.name
+    was, now = _contents(config / SEEN).get(name), new.get(name)
+    mine = _contents(config).get(name)
+    if None in (was, now, mine) or was == now or mine in (was, now):
+        raise ConfigError(f"no conflict to resolve in {name}. Run setup to see what there is")
+    if args.merged:
+        merged = Path(args.merged)
+        fields, faults = _check(merged, name.split("/")[0])
+        if fields is None:
+            raise ConfigError(f"{merged}: {'; '.join(faults)}. Nothing was changed")
+        _write(path, merged.read_bytes())
+    _write(config / SEEN / name, now)
+    print(f"{'merged' if args.merged else 'kept'}  {name}")
     return OK
 
 
@@ -222,7 +248,7 @@ def _setup_state(config: Path) -> str:
         return "never run. Run setup before anything else"
     new = _plugin_defaults()
     changed = sorted(name for name in new | old if new.get(name) != old.get(name))
-    return f"defaults changed since setup last ran: {', '.join(changed)}" if changed else "up to date"
+    return f"new defaults to take in: {', '.join(changed)}" if changed else "up to date"
 
 
 def _agent(fields: dict[str, str]) -> str:

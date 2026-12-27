@@ -11,7 +11,7 @@ It belongs to the user and holds what they can change about engi. It is the fold
 ```
 
 - **Add** a role, playbook or principle: add a file. The next manager finds it.
-- **Change** one: edit its file. Setup then never updates that file again.
+- **Change** one: edit its file. Setup then no longer updates it by itself. When its default changes, setup offers a merge, which you approve or refuse.
 - **Disable** one: delete its file. Setup doesn't bring it back.
 - **Restore** a default: copy it from `.defaults/`.
 

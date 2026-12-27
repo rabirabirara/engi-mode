@@ -25,8 +25,8 @@ Everything you read stays on this machine. Don't send it anywhere. Users may kee
 Use what you already know from this task and its workspace. Read no other sessions or tasks, and start no agents.
 
 1. Look for what went wrong and could happen again in another task: what the user corrected or had to ask for, issues that reviewers found, work that was done twice or thrown away.
-2. For each, find the rule that would have prevented it, as "Where a rule belongs" describes. Drop it if following a role, playbook or principle, or the user's own instruction files, would already have prevented it. Don't change a rule only because it could say more: name what an agent would have done differently. If a rule misled an agent, quote the words that did.
-3. Write at most three lessons to `lessons.md` in the workspace, strongest first. For each: what went wrong, the evidence (a path or a short quote), and where the rule belongs. If there are none, write `None.`, say so in one line of your reply, and suggest nothing. That is a good result, so don't look for something to fill it.
+2. Decide what to do with them, as "Where a rule belongs" describes. Don't change a rule only because it could say more: name what an agent would have done differently. If a rule misled an agent, quote the words that did.
+3. Write the lessons that lead to a suggestion to `lessons.md` in the workspace, at most three, strongest first. For each: what went wrong, the evidence (a path or a short quote), and where the rule belongs. If there are none, write `None.`, say so in one line of your reply, and suggest nothing. That is a good result, so don't look for something to fill it.
 
 ## Find patterns in past sessions
 
@@ -54,10 +54,10 @@ Use what you already know from this task and its workspace. Read no other sessio
 
 A few broad rules that agents remember are worth more than many narrow ones. Improve what exists before you add anything.
 
-First put lessons with the same idea behind them together. Then take the first of these that fits:
+First put lessons with the same idea behind them together, before you drop any. Several narrow rules that each cover one of them don't cover the idea they share. Then take the first of these that fits each idea:
 
-1. **Nothing.** An agent that followed the existing rules would have avoided it, or it can only happen in one project, or it cost little. Keep it in `lessons.md` if it is worth knowing, and don't suggest it.
-2. **Change an existing file.** Read the ones that come close in full, not only their descriptions. Widen a rule whose idea fits but whose words miss this case, make a vague one clear, add or move a step, or merge two that overlap. Suggest removing a rule that did harm or that nobody needs.
+1. **Nothing.** An agent that followed the existing rules would have avoided it, or it can only happen in one project, or it cost little. The existing rules are the roles, playbooks and principles, the user's own instruction files, and engi's router with its `references/`. You can't change the router or its references.
+2. **Change an existing file.** Read the ones that come close in full, not only their descriptions. Widen a rule whose idea fits but whose words miss this case, make a vague one clear, add or move a step, or merge two files that overlap. Take out a rule that did harm or that nobody needs, or the whole file if nothing else is in it.
 3. **A new file,** only if no existing one can hold the idea without becoming about two things.
 
 | The rule | Goes in |
@@ -81,13 +81,13 @@ Suggest at most one new principle at a time.
 |---|---|---|
 | Tests slept for a fixed time and failed on a busy computer | A new principle about waiting in tests | A line in `prove-it-works`: check for the result itself, not for a sign that usually comes with it |
 | Agents ran heavy tests side by side and slowed each other down | A new principle about computer load | A line in the manager's role: divide the computer between agents that run at the same time |
-| A report left out that a source was a guess, and a design was built on it | A new principle about sources | Nothing, if the rules already say to mark guesses. Otherwise, clearer words in the rule about reports |
+| A report left out that a source was a guess, and a design was built on it | A new principle about sources | Nothing, if the rules already say to mark guesses. Otherwise, clearer words in the "Report" section of that role |
 
 ## Suggest
 
-1. Write a draft of each file in a folder for drafts: your task's scratch folder, or else the one that the first line of `python3 scripts/sessions.py list` names. Check it against `config.md`. To change or merge files that are already there, edit copies in that folder.
+1. Write a draft of each file in a folder for drafts: your task's scratch folder, or else the one that the first line of `python3 scripts/sessions.py list` names. Check it against `config.md`. To change files that are already there, edit copies in that folder. Put everything that changes one file in one suggestion, also if it comes from several lessons, so that no draft holds a change from another suggestion.
 2. Show the suggestions, strongest first, in the form below: at most three from one task, at most five from past sessions. One good suggestion is better than three small ones. At the end of a task, first finish it as your role card says. They come last in your final reply, after the result. Then wait for the answer. If setup never ran, say that too, and offer to run it: it installs the defaults in the config folder.
-3. If the user said yes to setup, follow `../setup/SKILL.md` first. Approving a suggestion is not a yes to setup. For each suggestion the user approves, copy the draft to the config folder. Change or delete a file that is already there only after a yes to the exact difference: if the user hasn't seen it, or asked for something else, show the new difference and stop. Check first that the file is still the one you copied. If the same answer also approved other suggestions, add those now. After each change to the config folder, run `list` again and fix any problem it reports. If the config folder is in a git repository, say that the change isn't committed yet.
+3. If the user said yes to setup, follow `../setup/SKILL.md` first. Approving a suggestion is not a yes to setup. For each suggestion the user approves, copy the draft to the config folder, and delete the files that the suggestion says it deletes. Change or delete a file that is already there only after a yes to the exact difference. If the user wants something else or only part of it, or if the file changed since you copied it, make the draft again from the file as it is now, show the new difference and stop. If the same answer also approved other suggestions, carry those out now. After each change to the config folder, run `list` again and fix any problem it reports. If the config folder is in a git repository, say that the change isn't committed yet.
 4. Tell the user what was added, and that the next manager will find it. For a role or a long playbook, offer to test it with the `author-skill` playbook.
 
 ## A suggestion
@@ -100,9 +100,12 @@ Evidence:
 - <session id, date>: "<short quote of the user>"
 - <workspace folder name>, `<path of the file in it>`: "<short quote of what was recorded>"
 Difference: <the changed lines, as a diff. Leave this out for a new file>
-Draft: <path of the draft>
+Deletes: <for Merge and Remove: each file that goes away, and the files that mention it. Else leave this out>
+Draft: <path of the draft. Leave this out for Remove>
 ```
 
-If it changes a default that the user hasn't edited, add: "Setup will no longer update this file by itself."
+`Remove` takes away a whole file. Taking a line out of a file is a `Change`.
+
+If it changes a default that the user hasn't edited, add: "When engi changes this default, `/engi:setup` will offer you a merge instead of updating the file by itself."
 
 End with: "Which ones do you want? Give the numbers, or say what to change."

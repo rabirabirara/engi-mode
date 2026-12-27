@@ -37,7 +37,7 @@ You can also ask for "engi mode" in your own words. On the first run, engi sets 
 |---|---|
 | `/engi:mode <task>` | Works on the task as a manager, with a playbook it picks |
 | `/engi:mode <playbook> <task>` | The same, with the playbook you name |
-| `/engi:setup` | Installs the default roles, playbooks and principles in your config folder. Run it again after an update of the plugin to take in new defaults. It keeps every file you added or edited, and doesn't bring back one you deleted |
+| `/engi:setup` | Installs the default roles, playbooks and principles in your config folder. Run it again after an update of the plugin to take in new defaults. If you edited a file whose default changed, it shows you a merge and asks first. It keeps every file you added, and doesn't bring back one you deleted |
 | `/engi:improve` | Turns what went wrong in the current task into suggested improvements to your roles, playbooks and principles, and suggests a new one only if none fits. It changes only what you approve. The manager runs it by itself at the end of each task |
 | `/engi:improve past sessions` | The same, from your past sessions and engi's workspaces |
 
@@ -69,7 +69,7 @@ Your config folder is `~/.config/engi/`, or the folder in `ENGI_CONFIG_DIR` if y
 ```
 
 - **Add** one: add a file. The next manager finds it.
-- **Change** one: edit its file. Setup then no longer updates that file.
+- **Change** one: edit its file. Setup then no longer updates it by itself, but offers a merge when its default changes.
 - **Disable** one: delete its file.
 - **Restore** a default: copy it from `.defaults/` in the same folder.
 

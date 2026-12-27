@@ -140,51 +140,73 @@ class Setup(TempCase):
         self.setup_reports(f"edited     {self.NAME}: your version stays", unchanged=16)
         self.assertEqual(state(self.config), before)
 
-    def test_conflict_keeps_the_file_and_shows_the_diff_once(self):
-        self.change_default("same\nold line\n")
+    def make_conflict(self):
+        self.change_default(ROLE.format(name="builder") + "old line\n")
         self.output("setup")
-        self.mine.write_text("mine\n")
-        self.change_default("same\nnew line\n")
-        diffs = self.setup_reports(
-            f"conflict   {self.NAME}: your version stays, but the default changed too. See the changes below",
-            unchanged=16,
-        )
-        self.assertEqual(
-            diffs,
-            f"--- old default {self.NAME}\n+++ new default {self.NAME}\n@@ -1,2 +1,2 @@\n same\n-old line\n+new line\n",
-        )
-        self.assertEqual(self.mine.read_text(), "mine\n")
+        self.mine.write_text(ROLE.format(name="builder") + "mine\n")
+        self.change_default(ROLE.format(name="builder") + "new line\n")
+
+    def test_conflict_is_shown_until_it_is_resolved(self):
+        self.make_conflict()
+        before = state(self.config)
+        for _ in range(2):
+            diffs = self.setup_reports(
+                f"conflict   {self.NAME}: you edited it, and the default changed too. "
+                "Your version stays until this is resolved",
+                unchanged=16,
+            )
+            self.assertTrue(diffs.startswith(
+                f"Old default: {self.copy}\nNew default: {self.default}\nYour version: {self.mine}\n"
+                f"--- old default {self.NAME}\n+++ new default {self.NAME}\n"
+            ), diffs)
+            self.assertTrue(diffs.endswith("-old line\n+new line\n"), diffs)
+            self.assertEqual(state(self.config), before)
+            self.assertIn(f"\nSetup: new defaults to take in: {self.NAME}\n", self.output("list"))
+
+    def assert_resolved(self, text):
+        self.assertTrue(self.mine.read_text().endswith(text))
         self.assert_seen_is_current()
         self.assertEqual(self.setup_reports(f"edited     {self.NAME}: your version stays", unchanged=16), "")
+        self.assertIn("\nSetup: up to date\n", self.output("list"))
 
-    def make_conflict(self):
-        """Give a default that setup handles early a conflict, and return the line that shows its diff."""
+    def test_resolve_with_a_merged_file(self):
+        self.make_conflict()
+        merged = self.put("draft/builder.md", ROLE.format(name="builder") + "mine\nnew line\n", self.base)
+        self.assertEqual(self.output("resolve", self.NAME, "--merged", str(merged)), f"merged  {self.NAME}\n")
+        self.assert_resolved("mine\nnew line\n")
+
+    def test_resolve_by_keeping(self):
+        self.make_conflict()
+        self.assertEqual(self.output("resolve", self.NAME, "--keep"), f"kept  {self.NAME}\n")
+        self.assert_resolved("mine\n")
+
+    def test_later_change_after_keeping_is_a_new_conflict(self):
+        self.make_conflict()
+        self.output("resolve", self.NAME, "--keep")
+        self.change_default(ROLE.format(name="builder") + "newer line\n")
+        self.assertIn("\n-new line\n+newer line\n", self.output("setup"))
+
+    def test_resolve_refuses_a_broken_merge(self):
+        self.make_conflict()
+        before = state(self.config)
+        for name, text in (("builder.md", "no frontmatter\n"), ("other.md", ROLE.format(name="builder"))):
+            with self.subTest(name=name):
+                merged = self.put(f"draft/{name}", text, self.base)
+                self.assert_error(self.run_script("resolve", self.NAME, "--merged", str(merged)), "Nothing was changed")
+        missing = self.run_script("resolve", self.NAME, "--merged", str(self.base / "missing.md"))
+        self.assert_error(missing, "Nothing was changed")
+        self.assertEqual(state(self.config), before)
+
+    def test_resolve_needs_a_conflict_and_a_choice(self):
         self.output("setup")
-        self.put("playbooks/design.md", "mine\n")
-        self.put("playbooks/design.md", "new default\n", self.defaults)
-        return "\n+++ new default playbooks/design.md\n"
-
-    def test_conflict_is_shown_again_after_setup_failed(self):
-        diff = self.make_conflict()
-        # The name is valid, but too long for the temporary file, so writing it fails for every user.
-        too_long = self.put(f"roles/{'x' * 250}.md", "x", self.defaults)
-        result = self.run_script("setup")
-        self.assertEqual(result.returncode, 2, result.stderr)
-        self.assertNotIn(diff, result.stdout)
-        too_long.unlink()
-        self.assertIn(diff, self.output("setup"))
-        self.assertNotIn(diff, self.output("setup"))
-
-    def test_conflict_is_shown_again_if_its_diff_could_not_be_printed(self):
-        diff = self.make_conflict()
-        reader, writer = os.pipe()
-        os.close(reader)
-        try:
-            result = self.run_script("setup", stdout=writer)
-        finally:
-            os.close(writer)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn(diff, self.output("setup"))
+        self.assert_error(self.run_script("resolve", self.NAME, "--keep"), "no conflict")
+        self.assert_error(self.run_script("resolve", "roles/none.md", "--keep"), "no conflict")
+        self.mine.write_text("mine\n")
+        self.assert_error(self.run_script("resolve", self.NAME, "--keep"), "no conflict")
+        self.make_conflict()
+        self.assert_error(self.run_script("resolve", self.NAME), "required")
+        self.mine.unlink()
+        self.assert_error(self.run_script("resolve", self.NAME, "--keep"), "no conflict")
 
     def test_own_file_with_the_name_of_a_default_stays(self):
         self.put(self.NAME, "mine\n")
@@ -272,7 +294,7 @@ class Setup(TempCase):
         self.assert_stops_on_unreadable_folder("setup")
         self.assertEqual(state(self.base), before)
         self.setup_reports(
-            f"conflict   {self.NAME}: your version stays, but the default changed too. See the changes below",
+            f"conflict   {self.NAME}: you edited it, and the default changed too. Your version stays until this is resolved",
             "updated    roles/reviewer.md",
             unchanged=15,
         )
@@ -384,7 +406,7 @@ class List(TempCase):
         self.put("playbooks/design.md", "changed", self.defaults)
         self.put("principles/new.md", "new", self.defaults)
         self.assertIn(
-            "\nSetup: defaults changed since setup last ran: "
+            "\nSetup: new defaults to take in: "
             "playbooks/design.md, principles/new.md, roles/builder.md\n",
             self.output("list"),
         )

@@ -234,15 +234,17 @@ Setup compares the user's file, the plugin's default, and the copy in `.defaults
 | The user's file | Setup |
 |---|---|
 | Not edited | Updates it. Deletes it if the plugin no longer has that default |
-| Edited | Keeps it. If the default changed too, shows what changed in the default |
+| Edited | Keeps it. If the default changed too, that is a conflict: the agent shows a merge, and the user approves it or keeps their version |
 | Deleted | Doesn't bring it back |
 | Added by the user | Leaves it alone, also when it has the name of a default |
+
+**A conflict stays until it is settled.** The old default stays in `.defaults/`, so setup shows the conflict on every run until `engi_config.py resolve` puts the merged file in place, or records that the user keeps theirs. The agent writes the merge, not the script: these files are text for agents, and lines that merge cleanly can still contradict each other.
 
 **A folder that can't be reached stops setup and the list** with an error, and nothing is changed. Otherwise, a config folder on a drive that isn't mounted would look as if it was never set up, or as if the user had deleted everything. When `ENGI_CONFIG_DIR` is set, the folder that holds the config folder must exist.
 
 ### Improve
 
-`/engi:improve` turns lessons into better roles, playbooks and principles. It first looks for an existing file to improve. A new principle must be a broad idea that helps in at least three kinds of work, and it suggests at most one at a time. By default it looks only at the current task, and the top manager invokes it at the end of each task that isn't trivial. It writes at most three lessons to `lessons.md` in the workspace, and suggests a file or a change for each. It reads no old sessions and starts no agents, so it costs little.
+`/engi:improve` turns lessons into better roles, playbooks and principles. It first looks for an existing file to improve. A new principle must be a broad idea that helps in at least three kinds of work, and it suggests at most one at a time. By default it looks only at the current task, and the top manager invokes it at the end of each task that isn't trivial. It writes at most three lessons to `lessons.md` in the workspace, and suggests a change for each. A lesson that needs no change isn't recorded. It reads no old sessions and starts no agents, so it costs little.
 
 When the user asks for past sessions, it reads what they said there and what agents recorded in workspaces, and makes at most five suggestions. One of these is enough evidence:
 
@@ -350,7 +352,8 @@ What a runner must provide, whatever its type:
 | 2026-12-25 | `improve` looks at the current task by default, and the top manager invokes it at the end of each one. Every lesson becomes a suggested role, playbook or principle, which the user approves. Past sessions only on request, because reading them costs much more. Comparing old and new rules by running them isn't part of it, for the same reason |
 | 2026-12-25 | "Keep working until done" is in the router, not a principle. It holds for every agent, and principles are for choosing between ways to work |
 | 2026-12-26 | The first fix round resumes the builder and the reviewer. This replaces a fresh agent for every round. A fresh agent has to read everything again, and independence comes from the reviewer not being the author |
-| 2026-12-27 | `improve` prefers a change to an existing file over a new one, although setup then no longer updates a changed default. This replaces "prefer a new file", which gave one narrow principle for each small lesson. Every agent gets the whole list of principles, so a long list costs all of them |
+| 2026-12-27 | `improve` prefers a change to an existing file over a new one, although setup then has to merge later changes to that default. This replaces "prefer a new file", which gave one narrow principle for each small lesson. Every agent gets the whole list of principles, so a long list costs all of them |
+| 2026-12-27 | Setup merges a changed default into an edited file, with the user's approval. This replaces showing the change once, which was lost if the user didn't act on it |
 
 ## Open questions
 

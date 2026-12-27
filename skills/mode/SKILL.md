@@ -30,7 +30,7 @@ It prints the roles, playbooks and principles you can use, each with its file, a
 Only the top manager acts on its "Setup" line and its "Problems" part:
 
 - **"Setup: never run":** before anything else, follow `../setup/SKILL.md`, next to this file's folder. Then run `list` again.
-- **"Setup: defaults changed since setup last ran":** go on with the task. Your final reply to the user must have one line that says so, and that running setup again takes them in.
+- **"Setup: new defaults to take in":** go on with the task. Your final reply to the user must have one line that says so, and that `/engi:setup` takes them in.
 - **"Problems":** go on with the task. Your final reply to the user must have one line per file.
 
 Then read, in this order:
