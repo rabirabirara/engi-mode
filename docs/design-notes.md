@@ -242,7 +242,7 @@ Setup compares the user's file, the plugin's default, and the copy in `.defaults
 
 ### Improve
 
-`/engi:improve` turns lessons into roles, playbooks and principles. By default it looks only at the current task, and the top manager invokes it at the end of each task that isn't trivial. It writes at most three lessons to `lessons.md` in the workspace, and suggests a file or a change for each. It reads no old sessions and starts no agents, so it costs little.
+`/engi:improve` turns lessons into better roles, playbooks and principles. It first looks for an existing file to improve. A new principle must be a broad idea that helps in at least three kinds of work, and it suggests at most one at a time. By default it looks only at the current task, and the top manager invokes it at the end of each task that isn't trivial. It writes at most three lessons to `lessons.md` in the workspace, and suggests a file or a change for each. It reads no old sessions and starts no agents, so it costs little.
 
 When the user asks for past sessions, it reads what they said there and what agents recorded in workspaces, and makes at most five suggestions. One of these is enough evidence:
 
@@ -350,6 +350,7 @@ What a runner must provide, whatever its type:
 | 2026-12-25 | `improve` looks at the current task by default, and the top manager invokes it at the end of each one. Every lesson becomes a suggested role, playbook or principle, which the user approves. Past sessions only on request, because reading them costs much more. Comparing old and new rules by running them isn't part of it, for the same reason |
 | 2026-12-25 | "Keep working until done" is in the router, not a principle. It holds for every agent, and principles are for choosing between ways to work |
 | 2026-12-26 | The first fix round resumes the builder and the reviewer. This replaces a fresh agent for every round. A fresh agent has to read everything again, and independence comes from the reviewer not being the author |
+| 2026-12-27 | `improve` prefers a change to an existing file over a new one, although setup then no longer updates a changed default. This replaces "prefer a new file", which gave one narrow principle for each small lesson. Every agent gets the whole list of principles, so a long list costs all of them |
 
 ## Open questions
 

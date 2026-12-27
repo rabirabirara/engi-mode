@@ -38,7 +38,7 @@ You can also ask for "engi mode" in your own words. On the first run, engi sets 
 | `/engi:mode <task>` | Works on the task as a manager, with a playbook it picks |
 | `/engi:mode <playbook> <task>` | The same, with the playbook you name |
 | `/engi:setup` | Installs the default roles, playbooks and principles in your config folder. Run it again after an update of the plugin to take in new defaults. It keeps every file you added or edited, and doesn't bring back one you deleted |
-| `/engi:improve` | Turns what went wrong in the current task into suggested roles, playbooks and principles. It adds only what you approve. The manager runs it by itself at the end of each task |
+| `/engi:improve` | Turns what went wrong in the current task into suggested improvements to your roles, playbooks and principles, and suggests a new one only if none fits. It changes only what you approve. The manager runs it by itself at the end of each task |
 | `/engi:improve past sessions` | The same, from your past sessions and engi's workspaces |
 
 A **playbook** is the list of steps for one kind of task. For example:
