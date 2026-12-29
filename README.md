@@ -6,15 +6,7 @@ The roles, the step lists and the principles that the agents follow are files in
 
 ## Install
 
-You need Python 3.12 or newer.
-
-engi keeps the notes of each task with the `engi-workspace` command, from [its own repository](https://github.com/rabirabirara/engi-workspace). To install it with [uv](https://docs.astral.sh/uv/) from your copy of that repository:
-
-```sh
-uv tool install /path/to/engi-workspace
-```
-
-Without that command, agents make the same folders by hand.
+You need Python 3.12 or newer. You also need [uv](https://docs.astral.sh/uv/) and Git for setup to install the `engi-workspace` command.
 
 This repository is also a plugin marketplace that holds one plugin, `engi`. To install it in Claude Code from your copy:
 
@@ -23,7 +15,15 @@ claude plugin marketplace add /path/to/engi-mode
 claude plugin install engi@engi
 ```
 
-Then start a new session.
+Then start a new session and run `/engi:setup`.
+
+engi keeps the notes of each task with the `engi-workspace` command, from [its own repository](https://github.com/rabirabirara/engi-workspace). Setup installs it from GitHub if it's missing, and upgrades it when you run `/engi:setup` again. To use your own copy instead, install it before setup:
+
+```sh
+uv tool install /path/to/engi-workspace
+```
+
+Without that command, agents make the same folders by hand.
 
 ## Start
 
@@ -37,7 +37,7 @@ You can also ask for "engi mode" in your own words. On the first run, engi sets 
 |---|---|
 | `/engi:mode <task>` | Works on the task as a manager, with a playbook it picks |
 | `/engi:mode <playbook> <task>` | The same, with the playbook you name |
-| `/engi:setup` | Installs the default roles, playbooks and principles in your config folder. Run it again after an update of the plugin to take in new defaults. If you edited a file whose default changed, it shows you a merge and asks first. It keeps every file you added, and doesn't bring back one you deleted |
+| `/engi:setup` | Installs the default roles, playbooks and principles in your config folder, and the `engi-workspace` command. Run it again after an update of the plugin to take in new defaults. If you edited a file whose default changed, it shows you a merge and asks first. It keeps every file you added, and doesn't bring back one you deleted |
 | `/engi:improve` | Turns what went wrong in the current task into suggested improvements to your roles, playbooks and principles, and suggests a new one only if none fits. It changes only what you approve. The manager runs it by itself at the end of each task |
 | `/engi:improve past sessions` | The same, from your past sessions and engi's workspaces |
 
